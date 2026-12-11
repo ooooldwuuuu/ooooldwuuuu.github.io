@@ -254,51 +254,6 @@
   .polaroid .ph-empty span{font-size:13.5px;line-height:1.7}
   .polaroid .ph-empty .hand{font-size:21px;color:var(--sage-deep)}
 
-  /* ===== RSVP 信箋 ===== */
-  .letter{
-    background:var(--photo-paper);border:1.5px solid var(--ink);
-    border-radius:6px 22px 8px 20px/20px 8px 22px 6px;
-    padding:30px 24px 28px;max-width:520px;margin:0 auto;position:relative;
-  }
-  @media(max-width:430px){.letter{padding:26px 18px 24px}}
-  .letter .tape{top:-13px;left:50%;transform:translateX(-50%) rotate(2deg);width:110px}
-  .letter-head{text-align:center;margin-bottom:8px}
-  .letter-head .hand{font-size:29px;color:var(--ink)}
-  .letter-head p{margin:2px 0 0;font-size:14px;color:var(--ink-soft)}
-  .deadline-line{text-align:center;font-size:15.5px;margin:14px 0 6px}
-  .deadline-line .dl{font-weight:700}
-  .reply-link{display:block;text-decoration:none;color:inherit;text-align:center;margin-top:10px}
-  .reply-link:focus-visible{outline:2px dashed var(--sage-deep);outline-offset:6px;border-radius:12px}
-  .reply-art{display:block;width:min(300px,78vw);margin:6px auto 0;transform:rotate(-1.6deg);transition:transform .45s ease}
-  .reply-link:hover .reply-art,.reply-link:focus-visible .reply-art{transform:rotate(.6deg) translateY(-4px)}
-  .reply-art svg{width:100%;height:auto;display:block;overflow:visible}
-  .reply-cta{
-    display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:20px;
-    background:var(--red);color:#FFF9F2;border-radius:var(--wobble);
-    padding:14px 34px;font-size:16.5px;font-weight:700;letter-spacing:.18em;text-indent:.1em;min-height:54px;
-    transition:background .3s;
-  }
-  .reply-link:hover .reply-cta{background:var(--red-deep)}
-  .reply-hint{font-size:13.5px;color:var(--ink-soft);margin:12px 0 0;letter-spacing:.1em}
-  .reply-hint .hand{font-size:19px;color:var(--sage-deep)}
-  .form-preview{max-width:420px;margin:28px auto 0;text-align:left;border-top:1.5px dashed rgba(122,142,118,.55);padding-top:20px}
-  .form-preview h3{font-size:14px;letter-spacing:.2em;text-align:center;margin:0 0 12px;color:var(--ink)}
-  .form-preview h3 .hand{font-size:21px;color:var(--sage-deep);letter-spacing:.02em;margin-right:6px}
-  .form-preview ul{list-style:none;margin:0;padding:0 6px}
-  .form-preview li{display:flex;gap:10px;padding:7px 0;font-size:14.5px;line-height:1.7;color:var(--ink-soft);align-items:baseline}
-  .form-preview li + li{border-top:1px dotted rgba(35,35,35,.14)}
-  .form-preview li b{color:var(--ink);font-weight:700;white-space:nowrap}
-  .form-preview .req{color:var(--red);font-size:12px;margin-left:2px}
-  .form-preview .opt{color:var(--ink-soft);font-size:12px}
-  .form-preview .tick{color:var(--sage-deep);font-family:"Caveat",cursive;font-size:18px;line-height:1;flex:0 0 14px;text-align:center}
-  @media (prefers-reduced-motion: reduce){.reply-art{transition:none}.reply-link:hover .reply-art{transform:rotate(-1.6deg)}}
-  .faq{max-width:520px;margin:46px auto 0}
-  .faq h3{font-family:"Caveat",cursive;font-size:25px;text-align:center;margin:0 0 8px;color:var(--sage-deep)}
-  .faq .qa{padding:14px 2px}
-  .faq .qa + .qa{border-top:1.5px dashed rgba(122,142,118,.55)}
-  .faq .q{font-weight:700;font-size:15.5px;margin:0;letter-spacing:.1em}
-  .faq .a{color:var(--ink-soft);font-size:14.5px;margin:3px 0 0}
-
   /* ===== Footer ===== */
   footer{padding:56px 22px calc(44px + max(env(safe-area-inset-bottom,0px),0px));text-align:center}
   footer .flower{display:block;margin:0 auto 10px;width:64px}
@@ -363,7 +318,7 @@
   <div class="topnote-in">
     <span class="brand">吳忠岳 <i>♥</i> 黃雨婕</span>
     <nav aria-label="頁面導覽">
-      <a href="#invitation">邀請</a><a href="#info">資訊</a><a href="#gallery">相簿</a><a href="#rsvp">回覆</a>
+      <a href="#invitation">邀請</a><a href="#info">資訊</a><a href="#gallery">相簿</a>
     </nav>
   </div>
 </div>
@@ -542,73 +497,6 @@
   </div>
 </section>
 
-<!-- RSVP -->
-<section id="rsvp">
-  <div class="col">
-    <div class="sec-head reveal">
-      <p class="en">R.S.V.P.</p>
-      <h2>出席<span class="red">回覆</span></h2>
-      <svg class="divider" viewBox="0 0 200 20" aria-hidden="true"><path d="M4 11 Q 52 4 100 10 T 196 9" fill="none" stroke="#7A8E76" stroke-width="1.8" stroke-linecap="round"/><circle cx="100" cy="10" r="2.6" fill="#D9B97E"/></svg>
-    </div>
-
-    <div class="letter reveal">
-      <span class="tape" aria-hidden="true"></span>
-      <div class="letter-head">
-        <div class="hand">Reply, please!</div>
-        <p>你會來吧🥺</p>
-      </div>
-      <p class="deadline-line">請<span class="dl" id="deadline">盡快</span>回覆，謝謝你。</p>
-
-      <a class="reply-link" href="https://docs.google.com/forms/d/e/1FAIpQLScCu1Nd-vSR3y3hK1KR0HzjjdDsuEYj_Y3ko23NhZYxJvkk1g/viewform" target="_blank" rel="noopener" aria-label="前往 Google 表單填寫出席回覆（在新分頁開啟）">
-        <span class="reply-art" aria-hidden="true">
-          <svg viewBox="0 0 300 218" role="img">
-            <!-- 從信封裡探出來的回信紙 -->
-            <g>
-              <rect x="58" y="8" width="184" height="118" rx="3" fill="#FFFFFF" stroke="#232323" stroke-width="1.7" transform="rotate(-2 150 67)"/>
-              <text x="150" y="52" text-anchor="middle" font-family="Caveat, cursive" font-size="27" fill="#232323" transform="rotate(-2 150 52)">Thank you!</text>
-              <path d="M92 76 Q 130 70 168 75 T 212 74" fill="none" stroke="#7A8E76" stroke-width="1.8" stroke-linecap="round" transform="rotate(-2 150 75)"/>
-              <path d="M98 94 Q 132 89 166 93 T 204 92" fill="none" stroke="#D9B97E" stroke-width="1.8" stroke-linecap="round" transform="rotate(-2 150 93)"/>
-              <path d="M148.6 30.2 C147 27.8 144.6 28.2 144.6 30 C144.6 31.6 146.4 32.8 148.6 34.6 C150.8 32.8 152.6 31.6 152.6 30 C152.6 28.2 150.2 27.8 148.6 30.2Z" fill="#B84A39" transform="rotate(-2 148 31)"/>
-            </g>
-            <!-- 信封身 -->
-            <path d="M22 84 L278 84 L278 192 Q278 201 269 201 L31 201 Q22 201 22 192 Z" fill="#F3EFE6" stroke="#232323" stroke-width="1.9"/>
-            <path d="M22 192 L118 122 M278 192 L182 122" fill="none" stroke="#232323" stroke-width="1.9"/>
-            <!-- 信封蓋（微微掀開） -->
-            <path d="M22 84 L278 84 L156 158 Q150 162 144 158 Z" fill="#EADBC8" stroke="#232323" stroke-width="1.9"/>
-            <!-- 封蠟：囍 -->
-            <g transform="rotate(-6 150 148)">
-              <circle cx="150" cy="148" r="27" fill="#B84A39"/>
-              <circle cx="150" cy="148" r="27" fill="none" stroke="#963829" stroke-width="1" stroke-dasharray="3 4" opacity=".55"/>
-              <text x="150" y="160" text-anchor="middle" font-family="Noto Serif TC, serif" font-size="25" font-weight="900" fill="#FFF9F2">囍</text>
-            </g>
-            <!-- 左下尤加利枝葉 -->
-            <g stroke="#7A8E76" stroke-width="1.7" fill="none"><path d="M30 196 Q44 176 66 170"/></g>
-            <g fill="#7A8E76">
-              <ellipse cx="46" cy="185" rx="7.5" ry="3.8" transform="rotate(-38 46 185)"/>
-              <ellipse cx="60" cy="176" rx="7.5" ry="3.8" transform="rotate(-16 60 176)"/>
-            </g>
-            <g fill="#A9BCA2"><ellipse cx="38" cy="176" rx="6" ry="3" transform="rotate(28 38 176)"/></g>
-            <!-- 右上小花與金點 -->
-            <g fill="#EADBC8" stroke="#D9B97E" stroke-width="1"><circle cx="252" cy="52" r="8"/><circle cx="261" cy="62" r="5.8"/><circle cx="243" cy="62" r="5.8"/></g>
-            <circle cx="252" cy="58" r="2.4" fill="#D9B97E"/>
-            <circle cx="42" cy="58" r="3" fill="#D9B97E"/><circle cx="58" cy="42" r="2.2" fill="#D9B97E"/><circle cx="266" cy="106" r="2.4" fill="#D9B97E"/>
-            <!-- 信封旁的小愛心 -->
-            <path d="M232 148 C230 145.4 227.2 145.8 227.2 148 C227.2 150 229.4 151.4 232 153.6 C234.6 151.4 236.8 150 236.8 148 C236.8 145.8 234 145.4 232 148Z" fill="#B84A39"/>
-          </svg>
-        </span>
-        <span class="reply-cta">寫回信給我們 ↗</span>
-        <span class="reply-hint" style="display:block"><span class="hand">tap the letter!</span>　點擊前往 Google 表單</span>
-      </a>
-
-    </div>
-
-    <div class="faq reveal">
-      <h3>Quick Notes</h3>
-      <div class="qa"><p class="q">回覆後想改人數怎麼辦？</p><p class="a">再填一次 Google 表單或直接聯絡新人修改就可以了。</p></div>
-    </div>
-  </div>
-</section>
-
 <footer>
   <svg class="flower" viewBox="0 0 64 52" aria-hidden="true">
     <path d="M32 50 Q31 34 32 22" fill="none" stroke="#7A8E76" stroke-width="1.8"/>
@@ -667,7 +555,7 @@
   }, {threshold:.12}) : null;
   document.querySelectorAll('.reveal').forEach(function(el){ if(io) io.observe(el); else el.classList.add('in'); });
 
-  /* 手繪標記：月曆紅圈 + 截止日底線 */
+  /* 手繪標記：月曆紅圈 */
   var annotated = false;
   function annotate(){
     if(annotated) return; annotated = true;
@@ -677,10 +565,6 @@
           type:'circle', color:'#B84A39', strokeWidth:2.2, padding:5, animationDuration:1100, iterations:2
         });
         a1.show();
-        var a2 = window.RoughNotation.annotate(document.getElementById('deadline'), {
-          type:'underline', color:'#B84A39', strokeWidth:2, animationDuration:900
-        });
-        a2.show();
         return;
       }
     }catch(e){}
@@ -739,8 +623,6 @@
   document.getElementById('lb-close').addEventListener('click', closeLb);
   lb.addEventListener('click', function(e){ if(e.target === lb) closeLb(); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeLb(); });
-
-  /* RSVP：回信圖案直接連到 Google 表單，本頁不收集任何資料 */
 })();
 </script>
 </body>
