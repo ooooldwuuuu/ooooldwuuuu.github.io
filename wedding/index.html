@@ -63,18 +63,36 @@
     position:fixed;inset:0;z-index:200;background:var(--paper);
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     padding:24px 22px calc(24px + max(env(safe-area-inset-bottom,0px),0px));
-    transition:opacity 1s ease,visibility 1s;
+    transition:opacity 1.4s ease,visibility 1.4s;
   }
   .envelope-screen.opened{opacity:0;visibility:hidden;pointer-events:none}
+  /* 按「直接進入」跳過時不慢慢拆，快速淡出就好 */
+  .envelope-screen.skip{transition:opacity .55s ease,visibility .55s}
   .env-note{font-family:"Caveat",cursive;font-size:26px;color:var(--ink-soft);margin:0 0 6px}
-  .env-names{font-size:19px;font-weight:700;letter-spacing:.22em;margin:0 0 30px}
+  /* 名字與信封之間留足距離：信封蓋掀起後尖端會伸到信封上方約 20px，
+     間距要比尖端伸出的高度大，尖端才不會碰到／被名字方塊擋住 */
+  .env-names{font-size:19px;font-weight:700;letter-spacing:.22em;margin:0 0 46px}
   .env-names em{font-style:normal;color:var(--red);letter-spacing:0}
   .envelope{width:min(320px,84vw);position:relative}
-  .envelope svg{width:100%;height:auto;display:block}
-  .env-letter{transition:transform 1.2s ease}
-  .env-flap{transform-box:fill-box;transform-origin:50% 0;transition:transform 1s ease .15s}
+  /* overflow:visible 讓掀起的信封蓋尖端（超出 viewBox 上緣）完整露出，不被 SVG 裁掉 */
+  .envelope svg{width:100%;height:auto;display:block;overflow:visible}
+  /* 慢慢拆信：封蠟先鬆開，信封蓋緩緩掀起，信紙再輕輕抽出來 */
+  .env-letter{transition:transform 2s cubic-bezier(.22,.61,.36,1) 1.15s}
+  .env-flap{transform-box:fill-box;transform-origin:50% 0;transition:transform 1.7s cubic-bezier(.22,.61,.36,1) .45s}
   .envelope-screen.opening .env-flap{transform:scaleY(-1)}
-  .envelope-screen.opening .env-letter{transform:translateY(-46px)}
+  /* 信紙抽到信封開口上方就停：文字和日期都完整露在開口之上，
+     且信紙圖層在信封蓋前方，掀起的蓋子只從兩側露出來，不會擋字 */
+  .envelope-screen.opening .env-letter{transform:translateY(-54px)}
+  .envelope-screen.opening .wax-seal{
+    opacity:0;pointer-events:none;
+    transform:translate(-50%,-50%) rotate(-14deg) scale(.88);
+    transition:opacity .9s ease .1s,transform .9s ease .1s,background .3s;
+  }
+  .env-tap{transition:opacity .6s ease}
+  .envelope-screen.opening .env-tap{opacity:0}
+  @media (prefers-reduced-motion: reduce){
+    .envelope-screen,.env-letter,.env-flap,.wax-seal,.env-tap{transition:none}
+  }
   .wax-seal{
     position:absolute;left:50%;top:56%;transform:translate(-50%,-50%) rotate(-6deg);
     width:76px;height:76px;border:none;color:#FFF9F2;background:var(--red);
@@ -171,6 +189,20 @@
     font-size:clamp(18px,5vw,21px);line-height:2.2;text-align:center;font-weight:500;margin:6px 0 0;
   }
   .invite-text .line{display:block}
+  .sec-head h2.french-title{
+    font-family:"Caveat",cursive;font-weight:700;
+    font-size:clamp(36px,9.5vw,48px);line-height:1.2;
+    letter-spacing:.01em;text-indent:0;color:var(--ink);
+  }
+  .invite-subtitle{
+    text-align:center;font-size:clamp(16px,4.4vw,18px);font-weight:600;
+    letter-spacing:.14em;color:var(--sage-deep);margin:0 auto 30px;
+  }
+  .invite-body{
+    max-width:30em;margin:0 auto;text-align:center;
+    font-size:clamp(16.5px,4.6vw,18.5px);line-height:2.15;font-weight:500;
+    letter-spacing:.08em;text-wrap:balance;
+  }
   .invite-sign{margin:38px auto 0;display:flex;align-items:center;justify-content:center;gap:20px}
   .invite-sign .who{text-align:right}
   .invite-sign .who b{display:block;font-size:18px;letter-spacing:.26em}
@@ -228,31 +260,139 @@
   .map-row .addr{font-size:15px;margin:0 0 16px}
   .map-row .addr b{letter-spacing:.14em}
 
-  /* ===== Gallery 拍立得 ===== */
-  .gallery{display:flex;flex-direction:column;gap:44px;align-items:center}
-  .polaroid{
+  /* ===== Gallery 拍立得蒐集冊（封面 + 跨頁翻頁） ===== */
+  .cover,.mini,.book-btn,.book-close{-webkit-tap-highlight-color:transparent}
+  .covers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;margin-top:10px}
+  @media(min-width:760px){.covers{gap:26px}}
+  .cover{
+    position:relative;background:var(--photo-paper);border:1px solid var(--cream);margin:0;
+    padding:8px 8px 0;text-align:center;color:var(--ink);font-family:inherit;
+    transition:transform .45s ease,opacity 1.1s ease;
+  }
+  @media(min-width:760px){.cover{padding:12px 12px 0}}
+  .cover:nth-child(1){transform:rotate(-2deg)}
+  .cover:nth-child(2){transform:rotate(1.4deg)}
+  .cover:nth-child(3){transform:rotate(-1.1deg)}
+  .cover:hover{transform:rotate(0) translateY(-4px)}
+  .cover:focus-visible{outline:2px dashed var(--sage-deep);outline-offset:5px}
+  .cover-photo{display:block;aspect-ratio:4/4.35;overflow:hidden;background:var(--paper)}
+  .cover-photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .cover .ph-empty{
+    height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    border:1.8px dashed rgba(35,35,35,.4);color:var(--ink-soft);text-align:center;padding:10px;background:var(--paper);
+  }
+  .cover .ph-empty svg{width:min(54px,72%);height:auto}
+  .cover .ph-empty b{font-family:"Noto Serif TC",serif;color:var(--ink);font-size:15px;letter-spacing:.2em}
+  @media(max-width:430px){.cover .ph-empty b{font-size:12.5px}}
+  .cover-cap{display:block;padding:8px 2px 12px}
+  .cover-en{display:flex;align-items:center;justify-content:center;font-family:"Caveat",cursive;font-size:clamp(14px,4vw,22px);line-height:1.15;color:var(--sage-deep)}
+  @media(max-width:560px){.cover-en{min-height:2.3em}}
+  .cover-title{display:block;font-size:clamp(14px,4vw,19px);font-weight:700;letter-spacing:.18em;text-indent:.18em;margin-top:1px;line-height:1.5;white-space:nowrap}
+  .cover-hint{display:block;font-size:11px;color:var(--ink-soft);letter-spacing:.04em;margin-top:5px;line-height:1.5;white-space:nowrap}
+  @media(min-width:760px){.cover-hint{font-size:12.5px}}
+  .tape.p1{top:-11px;left:8px;transform:rotate(-38deg);width:44px}
+  .tape.p2{top:-11px;right:8px;transform:rotate(36deg);width:44px;background:rgba(217,185,126,.5)}
+  @media(min-width:760px){.tape.p1{left:26px;width:82px}.tape.p2{right:26px;width:82px}}
+
+  /* 蒐集冊跨頁 */
+  .book-overlay{
+    position:fixed;inset:0;z-index:140;background:rgba(35,35,35,.88);
+    display:grid;place-items:center;overflow-y:auto;
+    padding:16px 10px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .book-overlay[hidden]{display:none}
+  .book-shell{width:min(940px,100%);margin:auto}
+  .book-shell{width:min(940px,100%,max(320px,calc((100dvh - 218px)*1.48)))}
+  .book-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:0 2px 12px;color:var(--paper)}
+  .book-head .en{font-family:"Caveat",cursive;font-size:24px;line-height:1;color:var(--cream);margin:0;text-transform:capitalize}
+  .book-head h3{margin:2px 0 0;font-size:22px;letter-spacing:.3em;line-height:1.3}
+  .book-close{
+    border:1.8px solid var(--paper);color:var(--paper);background:transparent;
+    border-radius:var(--wobble);padding:9px 18px;font-size:14.5px;font-weight:700;letter-spacing:.14em;white-space:nowrap;line-height:1.4;
+  }
+  .book-close:hover{background:var(--paper);color:var(--ink)}
+  .book{background:var(--sage-deep);border:1.8px solid var(--ink);border-radius:6px;padding:9px}
+  @media(min-width:760px){.book{padding:14px}}
+  .book-pages{position:relative;display:flex;perspective:1700px;aspect-ratio:1.48}
+  .book-page{flex:1 1 50%;min-width:0;position:relative;border:1px solid var(--cream)}
+  .book-page.left,.leaf-face.side-left{background:var(--paper);padding:12px 22px 24px 12px}
+  .book-page.right,.leaf-face.side-right{background:var(--paper-2);padding:12px 12px 24px 22px}
+  @media(max-width:560px){
+    .book-page.left,.leaf-face.side-left{padding:7px 14px 17px 7px}
+    .book-page.right,.leaf-face.side-right{padding:7px 7px 17px 14px}
+  }
+  .book-spine{
+    position:absolute;left:50%;top:0;bottom:0;width:16px;transform:translateX(-50%);
+    background:var(--cream);z-index:3;pointer-events:none;
+    border-left:1.5px dashed rgba(35,35,35,.35);border-right:1.5px dashed rgba(35,35,35,.35);
+  }
+  @media(max-width:560px){.book-spine{width:11px}}
+  .page-content{height:100%;position:relative}
+  .page-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;height:100%}
+  @media(max-width:560px){.page-grid{gap:5px}}
+  .mini{
     position:relative;background:var(--photo-paper);border:1px solid var(--cream);
-    padding:12px 12px 0;width:min(330px,86vw);text-align:left;font-family:inherit;color:var(--ink);
+    padding:4px 4px 0;display:flex;flex-direction:column;min-width:0;min-height:0;
+    color:var(--ink);font-family:inherit;transition:transform .35s ease;
   }
-  .polaroid:nth-child(odd){transform:rotate(-2deg)}
-  .polaroid:nth-child(even){transform:rotate(1.6deg)}
-  @media(min-width:760px){
-    .polaroid:nth-child(odd){align-self:flex-start;margin-left:4%}
-    .polaroid:nth-child(even){align-self:flex-end;margin-right:4%}
+  .mini:nth-child(odd){transform:rotate(-1.4deg)}
+  .mini:nth-child(even){transform:rotate(1.2deg)}
+  .mini:hover{transform:rotate(0);z-index:2}
+  .mini:focus-visible{outline:2px dashed var(--sage-deep);outline-offset:2px;z-index:2}
+  .mini img{width:100%;flex:1;min-height:0;object-fit:cover;display:block}
+  .mini-num{font-family:"Caveat",cursive;font-size:14px;line-height:1.5;text-align:center;color:var(--ink-soft)}
+  @media(max-width:560px){.mini{padding:3px 3px 0}.mini-num{font-size:11px;line-height:1.35}}
+  .mini::before{
+    content:"";position:absolute;top:-5px;left:50%;width:36%;height:9px;z-index:2;
+    transform:translateX(-50%) rotate(-3deg);background:rgba(234,219,200,.8);
+    border-left:1.5px dashed rgba(35,35,35,.18);border-right:1.5px dashed rgba(35,35,35,.18);
   }
-  button.ph-btn{display:block;width:100%;border:none;background:none;padding:0;cursor:pointer}
-  .polaroid img.ph{width:100%;aspect-ratio:4/4.6;object-fit:cover;display:block}
-  .polaroid figcaption{font-family:"Caveat",cursive;font-size:22px;text-align:center;padding:10px 4px 14px;color:var(--ink)}
-  .polaroid figcaption span{display:block;font-family:"Noto Serif TC",serif;font-size:12.5px;color:var(--ink-soft);letter-spacing:.14em;margin-top:1px}
-  .tape.p1{top:-13px;left:26px;transform:rotate(-38deg);width:82px}
-  .tape.p2{top:-13px;right:26px;transform:rotate(36deg);width:82px;background:rgba(217,185,126,.5)}
-  .polaroid .ph-empty{
-    aspect-ratio:4/4.6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
-    border:1.8px dashed rgba(35,35,35,.4);color:var(--ink-soft);text-align:center;padding:18px;background:var(--paper);
+  .mini:nth-child(even)::before{background:rgba(217,185,126,.5);transform:translateX(-50%) rotate(3deg)}
+  .pocket{border:1.5px dashed rgba(35,35,35,.22);background:var(--paper-2)}
+  .book-page.right .pocket{background:var(--paper)}
+  .page-num{position:absolute;bottom:-19px;font-family:"Caveat",cursive;font-size:16px;color:var(--ink-soft)}
+  .page-content.side-left .page-num{left:2px}
+  .page-content.side-right .page-num{right:2px}
+  @media(max-width:560px){.page-num{bottom:-14px;font-size:13px}}
+  .page-empty{
+    height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    border:1.8px dashed rgba(35,35,35,.35);text-align:center;padding:14px;color:var(--ink-soft);
   }
-  .polaroid .ph-empty b{font-family:"Noto Serif TC",serif;color:var(--ink);font-size:17px;letter-spacing:.2em}
-  .polaroid .ph-empty span{font-size:13.5px;line-height:1.7}
-  .polaroid .ph-empty .hand{font-size:21px;color:var(--sage-deep)}
+  .page-empty svg{width:min(84px,60%);height:auto}
+  .page-empty b{color:var(--ink);letter-spacing:.24em;text-indent:.24em;font-size:clamp(14px,3.6vw,18px)}
+  .page-empty .hand{font-size:clamp(17px,4.5vw,22px);color:var(--sage-deep)}
+  /* 翻頁葉片 */
+  .page-leaf{
+    position:absolute;top:0;width:50%;height:100%;z-index:4;pointer-events:none;
+    transform-style:preserve-3d;transition:transform .88s cubic-bezier(.22,.61,.36,1);
+  }
+  .page-leaf.from-right{left:50%;transform-origin:left center}
+  .page-leaf.from-left{left:0;transform-origin:right center}
+  .page-leaf.turn-next{transform:rotateY(-180deg)}
+  .page-leaf.turn-prev{transform:rotateY(180deg)}
+  .leaf-face{
+    position:absolute;inset:0;border:1px solid var(--cream);
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  }
+  .leaf-face.back{transform:rotateY(180deg)}
+  .book-controls{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px;color:var(--paper)}
+  .book-btn{
+    border:1.8px solid var(--paper);color:var(--paper);background:transparent;
+    border-radius:var(--wobble);padding:10px 22px;font-size:15px;font-weight:700;letter-spacing:.14em;min-height:48px;line-height:1.4;white-space:nowrap;
+  }
+  .book-btn:hover:not(:disabled){background:var(--paper);color:var(--ink)}
+  .book-btn:disabled{opacity:.35;cursor:default}
+  .book-indicator{font-size:14.5px;letter-spacing:.12em;min-width:9.5em;text-align:center;white-space:nowrap}
+  @media(max-width:560px){
+    .book-controls{gap:8px}
+    .book-btn{padding:10px 14px;font-size:14px}
+    .book-indicator{font-size:13px;letter-spacing:.06em;min-width:0}
+  }
+  .book-tip{text-align:center;color:var(--cream);font-size:12.5px;letter-spacing:.12em;margin:10px 0 0}
+  @media (prefers-reduced-motion: reduce){
+    .cover,.mini{transition:none}
+    .page-leaf{transition:none}
+  }
 
   /* ===== Footer ===== */
   footer{padding:56px 22px calc(44px + max(env(safe-area-inset-bottom,0px),0px));text-align:center}
@@ -263,13 +403,33 @@
   footer .credits{margin-top:26px;font-size:12px;color:var(--ink-soft);letter-spacing:.08em;line-height:2}
   footer .credits .heart{display:inline-block;width:11px;height:10px;vertical-align:-1px}
 
-  /* ===== Lightbox ===== */
+  /* ===== Lightbox（可直接上一張／下一張，不用先關掉重選） ===== */
   .lightbox{position:fixed;inset:0;background:rgba(35,35,35,.9);display:none;place-items:center;z-index:150;padding:22px}
   .lightbox.open{display:grid}
   .lightbox figure{margin:0;background:var(--photo-paper);padding:12px 12px 8px;max-width:min(92vw,480px);transform:rotate(-1deg)}
-  .lightbox img{width:100%;max-height:76vh;object-fit:contain;display:block}
+  .lightbox img{width:100%;max-height:74vh;object-fit:contain;display:block}
   .lightbox figcaption{font-family:"Caveat",cursive;font-size:22px;text-align:center;padding:8px 0 6px;color:var(--ink)}
-  .lightbox button{position:absolute;top:14px;right:14px;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--paper);background:transparent;color:var(--paper);font-size:19px}
+  .lb-btn{
+    /* z-index 讓按鈕都在照片前方：照片 figure 有 transform 會蓋住排在它前面的
+       「上一張」和關閉按鈕，只露出邊緣；給按鈕圖層後左右箭頭都完整可見、好按 */
+    position:absolute;z-index:2;width:52px;height:52px;padding:0;display:grid;place-items:center;
+    border-radius:var(--wobble-sm);border:1.8px solid var(--paper);
+    background:rgba(35,35,35,.5);color:var(--paper);font-size:19px;line-height:1;
+    -webkit-tap-highlight-color:transparent;transition:background .3s,color .3s,opacity .3s;
+  }
+  .lb-btn svg{width:22px;height:22px;display:block}
+  .lb-btn:hover:not(:disabled){background:var(--paper);color:var(--ink)}
+  .lb-btn:focus-visible{outline:2px dashed var(--cream);outline-offset:4px}
+  .lb-btn:disabled{opacity:.28;cursor:default}
+  .lb-close{top:calc(14px + env(safe-area-inset-top,0px));right:14px}
+  /* 左右箭頭貼在照片兩側、垂直置中，手機上也好按 */
+  .lb-prev{left:max(10px,calc(50% - 302px));top:50%;transform:translateY(-50%)}
+  .lb-next{right:max(10px,calc(50% - 302px));top:50%;transform:translateY(-50%)}
+  .lb-count{
+    position:absolute;left:50%;transform:translateX(-50%);
+    bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    margin:0;color:var(--cream);font-family:"Caveat",cursive;font-size:21px;letter-spacing:.08em;
+  }
 </style>
 <noscript><style>.envelope-screen{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
@@ -281,19 +441,26 @@
   <p class="env-names">吳忠岳 <em>♥</em> 黃雨婕</p>
   <div class="envelope" aria-hidden="true">
     <svg viewBox="0 0 320 220">
-      <!-- 信紙 -->
-      <g class="env-letter">
-        <rect x="34" y="26" width="252" height="150" fill="#FFFFFF" stroke="#232323" stroke-width="1.6"/>
-        <text x="160" y="86" text-anchor="middle" font-family="Caveat, cursive" font-size="30" fill="#232323">We are married</text>
-        <text x="160" y="122" text-anchor="middle" font-family="Caveat, cursive" font-size="21" fill="#6B6A65">2027. 01. 30.</text>
-        <circle cx="86" cy="52" r="3" fill="#D9B97E"/><circle cx="238" cy="140" r="3" fill="#D9B97E"/>
-      </g>
+      <defs>
+        <!-- 信封開口：信紙只露在開口（y=66）上方，抽出時像從信封裡滑出來 -->
+        <clipPath id="env-slot"><rect x="0" y="0" width="320" height="66"/></clipPath>
+      </defs>
       <!-- 信封身 -->
       <path d="M14 66 L306 66 L306 200 Q306 208 298 208 L22 208 Q14 208 14 200 Z" fill="#F3EFE6" stroke="#232323" stroke-width="1.8"/>
       <path d="M14 200 L128 118 M306 200 L192 118" fill="none" stroke="#232323" stroke-width="1.8"/>
-      <!-- 信封蓋 -->
+      <!-- 信封蓋（在信紙後方，掀起後不會蓋住信紙文字） -->
       <g class="env-flap">
         <path d="M14 66 L306 66 L164 152 Q160 155 156 152 Z" fill="#EADBC8" stroke="#232323" stroke-width="1.8"/>
+      </g>
+      <!-- 信紙：圖層在信封蓋前方，並裁切在開口上方；
+           抽出 54px 後信紙頂邊 y=2、「We are married」y=36、日期 y=62，全部完整露出 -->
+      <g clip-path="url(#env-slot)">
+        <g class="env-letter">
+          <rect x="34" y="56" width="252" height="120" fill="#FFFFFF" stroke="#232323" stroke-width="1.6"/>
+          <text x="160" y="90" text-anchor="middle" font-family="Caveat, cursive" font-size="30" fill="#232323">We are married</text>
+          <text x="160" y="116" text-anchor="middle" font-family="Caveat, cursive" font-size="21" fill="#6B6A65">2027. 01. 30.</text>
+          <circle cx="68" cy="72" r="3" fill="#D9B97E"/><circle cx="238" cy="102" r="3" fill="#D9B97E"/>
+        </g>
       </g>
       <!-- 角落枝葉 -->
       <g stroke="#7A8E76" stroke-width="1.6" fill="none">
@@ -380,19 +547,12 @@
   <div class="col">
     <div class="sec-head reveal">
       <p class="en">Invitation</p>
-      <h2><span class="red">誠摯邀請</span></h2>
+      <h2 class="french-title" lang="fr">“Le hasard fait bien les choses”</h2>
       <svg class="divider" viewBox="0 0 200 20" aria-hidden="true"><path d="M4 11 Q 52 4 100 10 T 196 9" fill="none" stroke="#7A8E76" stroke-width="1.8" stroke-linecap="round"/><circle cx="100" cy="10" r="2.6" fill="#D9B97E"/></svg>
     </div>
     <div class="reveal">
-      <p class="invite-text">
-        <span class="line">一場相遇，</span>
-        <span class="line">讓兩條平行線走成了一直線。</span>
-        <span class="line">這不是最美的愛情故事，</span>
-        <span class="line">但卻是我們倆最真心的事。</span>
-        <span class="line">&nbsp;</span>
-        <span class="line">歡迎一起參與這場，</span>
-        <span class="line">我們小小的人生大事。</span>
-      </p>
+      <p class="invite-subtitle">— 意料之外的相遇，成就了最好的我們。</p>
+      <p class="invite-body">我們意外相遇，一路陪伴、信任彼此、成長成熟，走了一陣子才走到這裡，這場小小的 party 賦予我們巨大的意義，真心歡迎你們來一起玩耍、一起見證我們的愛情，期待當天相見😌</p>
       <div class="invite-sign">
         <div class="who"><b>吳忠岳 · 黃雨婕</b><span>敬邀</span></div>
         <div class="stamp" aria-label="囍字印章">囍</div>
@@ -466,33 +626,53 @@
       <p class="en">Gallery</p>
       <h2>我們的故事</h2>
       <svg class="divider" viewBox="0 0 200 20" aria-hidden="true"><path d="M4 11 Q 52 4 100 10 T 196 9" fill="none" stroke="#7A8E76" stroke-width="1.8" stroke-linecap="round"/><circle cx="100" cy="10" r="2.6" fill="#D9B97E"/></svg>
-      <p class="sec-lead">照片會陸續放進來，點拍立得可以放大看。</p>
+      <p class="sec-lead">照片陸續放進來，點蒐集冊翻翻看。</p>
     </div>
-    <div class="gallery">
-      <figure class="polaroid reveal" style="margin:0">
+    <!-- 三本蒐集冊封面：照片由下方 JS 讀 GitHub 目錄自動載入，
+         封面用該相簿第一張照片；還沒有照片時先顯示佔位插圖，點封面打開跨頁蒐集冊 -->
+    <div class="covers">
+      <button type="button" class="cover reveal" data-album="wedding-shoot" aria-haspopup="dialog" aria-label="打開婚紗照蒐集冊">
         <span class="tape p1" aria-hidden="true"></span>
-        <div class="ph-empty">
-          <svg width="54" height="44" viewBox="0 0 54 44" aria-hidden="true"><circle cx="20" cy="15" r="6.4" fill="none" stroke="#232323" stroke-width="1.7"/><circle cx="36" cy="15" r="6.4" fill="none" stroke="#232323" stroke-width="1.7"/><path d="M13 40 Q14 24 20 23 Q26 24 27 40 M29 40 Q30 24 36 23 Q42 24 43 40" fill="none" stroke="#232323" stroke-width="1.7"/><path d="M27.4 12.6 C26 10.6 24.2 10.8 24.2 12.4 C24.2 13.8 25.6 14.6 27.4 16 C29.2 14.6 30.6 13.8 30.6 12.4 C30.6 10.8 28.8 10.6 27.4 12.6Z" fill="#B84A39"/></svg>
-          <b>婚紗照</b><span>2027 年 1 月 15 日拍攝<br>拍完就放上來</span><span class="hand">coming soon…</span>
-        </div>
-        <figcaption>婚紗照<span>拍攝日 2027.01.15</span></figcaption>
-      </figure>
-      <figure class="polaroid reveal" style="margin:0">
+        <span class="cover-photo" id="cover-wedding-shoot">
+          <span class="ph-empty">
+            <svg width="54" height="44" viewBox="0 0 54 44" aria-hidden="true"><circle cx="20" cy="15" r="6.4" fill="none" stroke="#232323" stroke-width="1.7"/><circle cx="36" cy="15" r="6.4" fill="none" stroke="#232323" stroke-width="1.7"/><path d="M13 40 Q14 24 20 23 Q26 24 27 40 M29 40 Q30 24 36 23 Q42 24 43 40" fill="none" stroke="#232323" stroke-width="1.7"/><path d="M27.4 12.6 C26 10.6 24.2 10.8 24.2 12.4 C24.2 13.8 25.6 14.6 27.4 16 C29.2 14.6 30.6 13.8 30.6 12.4 C30.6 10.8 28.8 10.6 27.4 12.6Z" fill="#B84A39"/></svg>
+            <b>婚紗照</b>
+          </span>
+        </span>
+        <span class="cover-cap">
+          <span class="cover-en">Wedding Shoot</span>
+          <span class="cover-title">婚紗照</span>
+          <span class="cover-hint" id="cover-hint-wedding-shoot">點開翻閱 →</span>
+        </span>
+      </button>
+      <button type="button" class="cover reveal" data-album="life" aria-haspopup="dialog" aria-label="打開生活照蒐集冊">
         <span class="tape p2" aria-hidden="true"></span>
-        <div class="ph-empty">
-          <svg width="54" height="44" viewBox="0 0 54 44" aria-hidden="true"><path d="M8 38 Q12 16 30 10 Q46 5 47 8 Q48 22 34 30 Q16 40 8 38Z" fill="none" stroke="#7A8E76" stroke-width="1.7"/><path d="M10 36 Q24 22 42 12" fill="none" stroke="#7A8E76" stroke-width="1.5"/><circle cx="40" cy="34" r="3" fill="#D9B97E"/><circle cx="47" cy="28" r="2.2" fill="#D9B97E"/></svg>
-          <b>生活照</b><span>我們平常的樣子<br>之後慢慢補</span><span class="hand">to be continued…</span>
-        </div>
-        <figcaption>生活照<span>選填，之後再加</span></figcaption>
-      </figure>
-      <figure class="polaroid reveal" style="margin:0">
+        <span class="cover-photo" id="cover-life">
+          <span class="ph-empty">
+            <svg width="54" height="44" viewBox="0 0 54 44" aria-hidden="true"><path d="M8 38 Q12 16 30 10 Q46 5 47 8 Q48 22 34 30 Q16 40 8 38Z" fill="none" stroke="#7A8E76" stroke-width="1.7"/><path d="M10 36 Q24 22 42 12" fill="none" stroke="#7A8E76" stroke-width="1.5"/><circle cx="40" cy="34" r="3" fill="#D9B97E"/><circle cx="47" cy="28" r="2.2" fill="#D9B97E"/></svg>
+            <b>生活照</b>
+          </span>
+        </span>
+        <span class="cover-cap">
+          <span class="cover-en">Life</span>
+          <span class="cover-title">生活照</span>
+          <span class="cover-hint" id="cover-hint-life">點開翻閱 →</span>
+        </span>
+      </button>
+      <button type="button" class="cover reveal" data-album="wedding-day" aria-haspopup="dialog" aria-label="打開婚禮當天蒐集冊">
         <span class="tape p1" aria-hidden="true"></span>
-        <div class="ph-empty">
-          <svg width="54" height="44" viewBox="0 0 54 44" aria-hidden="true"><path d="M27 40 L27 18" stroke="#7A8E76" stroke-width="1.7"/><path d="M27 26 Q18 22 16 12 Q26 13 27 22 Q28 12 38 11 Q36 21 27 26Z" fill="none" stroke="#7A8E76" stroke-width="1.6"/><circle cx="14" cy="34" r="2.6" fill="#D9B97E"/><circle cx="41" cy="36" r="2.6" fill="#D9B97E"/></svg>
-          <b>婚禮當天</b><span>2027 年 1 月 30 日之後補上<br>給沒能來的朋友看</span><span class="hand">see you there!</span>
-        </div>
-        <figcaption>婚禮當天<span>婚禮結束後補上</span></figcaption>
-      </figure>
+        <span class="cover-photo" id="cover-wedding-day">
+          <span class="ph-empty">
+            <svg width="54" height="44" viewBox="0 0 54 44" aria-hidden="true"><path d="M27 40 L27 18" stroke="#7A8E76" stroke-width="1.7"/><path d="M27 26 Q18 22 16 12 Q26 13 27 22 Q28 12 38 11 Q36 21 27 26Z" fill="none" stroke="#7A8E76" stroke-width="1.6"/><circle cx="14" cy="34" r="2.6" fill="#D9B97E"/><circle cx="41" cy="36" r="2.6" fill="#D9B97E"/></svg>
+            <b>婚禮當天</b>
+          </span>
+        </span>
+        <span class="cover-cap">
+          <span class="cover-en">Wedding Day</span>
+          <span class="cover-title">婚禮當天</span>
+          <span class="cover-hint" id="cover-hint-wedding-day">點開翻閱 →</span>
+        </span>
+      </button>
     </div>
   </div>
 </section>
@@ -513,10 +693,43 @@
   </p>
 </footer>
 
+<!-- 拍立得蒐集冊（跨頁翻頁） -->
+<div class="book-overlay" id="book-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="book-title">
+  <div class="book-shell">
+    <div class="book-head">
+      <div>
+        <p class="en" id="book-en">Life</p>
+        <h3 id="book-title">生活照</h3>
+      </div>
+      <button type="button" class="book-close" id="book-close">闔上相簿 ✕</button>
+    </div>
+    <div class="book">
+      <div class="book-pages" id="book-pages">
+        <div class="book-page left" id="book-page-left"></div>
+        <div class="book-page right" id="book-page-right"></div>
+        <div class="book-spine" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="book-controls">
+      <button type="button" class="book-btn" id="book-prev">← 上一頁</button>
+      <span class="book-indicator" id="book-indicator" aria-live="polite"></span>
+      <button type="button" class="book-btn" id="book-next">下一頁 →</button>
+    </div>
+    <p class="book-tip">點照片可以放大看</p>
+  </div>
+</div>
+
 <!-- Lightbox -->
-<div class="lightbox" id="lightbox" role="dialog" aria-label="照片放大">
-  <button id="lb-close" aria-label="關閉">✕</button>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="照片放大">
+  <button type="button" class="lb-btn lb-close" id="lb-close" aria-label="關閉照片">✕</button>
+  <button type="button" class="lb-btn lb-prev" id="lb-prev" aria-label="上一張照片">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 3.8 Q9.6 8.8 8.6 12 Q9.6 15.2 15.4 20.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+  </button>
   <figure><img id="lb-img" src="images/invitation-cover.jpg" alt="放大照片"><figcaption id="lb-cap"></figcaption></figure>
+  <button type="button" class="lb-btn lb-next" id="lb-next" aria-label="下一張照片">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 3.8 Q14.4 8.8 15.4 12 Q14.4 15.2 8.6 20.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+  </button>
+  <p class="lb-count" id="lb-count" aria-live="polite"></p>
 </div>
 
 <script src="https://unpkg.com/rough-notation@0.5.1/lib/rough-notation.iife.js"></script>
@@ -525,18 +738,35 @@
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* 信封開場 */
+  /* 信封開場：點封蠟慢慢拆（封蠟鬆開→掀蓋→抽信→淡出，約 4.3 秒）；
+     「直接進入」隨時可跳過，拆到一半按也立刻進去 */
   var env = document.getElementById('envelope');
-  var opened = false;
-  function openEnvelope(){
-    if(opened) return; opened = true;
+  var envState = 'idle'; /* idle → opening → done */
+  var envTimers = [];
+  function removeEnvelope(){ if(env.parentNode) env.parentNode.removeChild(env); }
+  function openEnvelope(fast){
+    if(envState === 'done') return;
+    if(fast || reduce){
+      envState = 'done';
+      envTimers.forEach(clearTimeout); envTimers = [];
+      env.classList.add('skip');
+      env.classList.add('opening');
+      env.classList.add('opened');
+      setTimeout(removeEnvelope, reduce ? 400 : 700);
+      return;
+    }
+    if(envState === 'opening') return;
+    envState = 'opening';
     env.classList.add('opening');
-    setTimeout(function(){ env.classList.add('opened'); }, reduce ? 60 : 650);
-    setTimeout(function(){ if(env.parentNode) env.parentNode.removeChild(env); }, reduce ? 400 : 1900);
+    envTimers.push(setTimeout(function(){
+      envState = 'done';
+      env.classList.add('opened');
+      envTimers.push(setTimeout(removeEnvelope, 1500));
+    }, 2850));
   }
-  document.getElementById('seal-btn').addEventListener('click', openEnvelope);
-  document.getElementById('skip-btn').addEventListener('click', openEnvelope);
-  setTimeout(openEnvelope, 6000); /* 不點也會自然展開 */
+  document.getElementById('seal-btn').addEventListener('click', function(){ openEnvelope(false); });
+  document.getElementById('skip-btn').addEventListener('click', function(){ openEnvelope(true); });
+  setTimeout(function(){ openEnvelope(false); }, 7500); /* 不點也會自然展開，給多一點時間看信封 */
 
   /* 倒數（只到分，避免版面跳動） */
   var target = new Date('2027-01-30T17:30:00+08:00').getTime();
@@ -608,21 +838,355 @@
     });
   }
 
-  /* 相簿放大 */
+  /* 相簿放大（事件委派：照片是之後才載入的，也點得到）
+     燈箱記得自己在哪本相簿的第幾張，可直接上一張／下一張；
+     第一張的上一張、最後一張的下一張停用（不循環）。
+     關閉後蒐集冊還停在原本那一跨頁，焦點也回到原本點的那張小照片。 */
   var lb = document.getElementById('lightbox'),
       lbImg = document.getElementById('lb-img'),
-      lbCap = document.getElementById('lb-cap');
-  document.querySelectorAll('button.ph-btn').forEach(function(el){
-    el.addEventListener('click', function(){
-      lbImg.src = el.getAttribute('data-full');
-      lbCap.textContent = el.getAttribute('data-cap') || '';
-      lb.classList.add('open');
+      lbCap = document.getElementById('lb-cap'),
+      lbCount = document.getElementById('lb-count'),
+      lbPrevBtn = document.getElementById('lb-prev'),
+      lbNextBtn = document.getElementById('lb-next'),
+      lbCloseBtn = document.getElementById('lb-close');
+  var lbState = { items:[], index:0, returnFocus:null };
+  var lbProvider = null; /* 由下方相簿程式提供：給相簿目錄，回傳整本照片清單 */
+  function renderLb(){
+    var item = lbState.items[lbState.index];
+    if(!item) return;
+    lbImg.src = item.src;
+    lbImg.alt = item.alt;
+    lbCap.textContent = item.cap;
+    lbCount.textContent = (lbState.index + 1) + ' / ' + lbState.items.length;
+    lbPrevBtn.disabled = lbState.index <= 0;
+    lbNextBtn.disabled = lbState.index >= lbState.items.length - 1;
+    /* 先把左右鄰居載好，切換時不用等 */
+    [lbState.index - 1, lbState.index + 1].forEach(function(i){
+      if(lbState.items[i]){ var pre = new Image(); pre.src = lbState.items[i].src; }
     });
+  }
+  function stepLb(delta){
+    var next = lbState.index + delta;
+    if(next < 0 || next >= lbState.items.length) return;
+    lbState.index = next;
+    renderLb();
+  }
+  document.addEventListener('click', function(e){
+    var el = e.target.closest ? e.target.closest('button.ph-btn') : null;
+    if(!el) return;
+    var dir = el.getAttribute('data-album');
+    var idx = parseInt(el.getAttribute('data-index'), 10);
+    var items = (lbProvider && dir) ? lbProvider(dir) : null;
+    if(items && items.length && idx >= 0 && idx < items.length){
+      lbState.items = items;
+      lbState.index = idx;
+    } else {
+      /* 拿不到整本清單時，至少先放大這一張 */
+      lbState.items = [{
+        src: el.getAttribute('data-full'),
+        cap: el.getAttribute('data-cap') || '',
+        alt: el.getAttribute('data-alt') || '放大照片'
+      }];
+      lbState.index = 0;
+    }
+    lbState.returnFocus = el;
+    renderLb();
+    lb.classList.add('open');
+    lbCloseBtn.focus();
   });
-  function closeLb(){ lb.classList.remove('open'); }
-  document.getElementById('lb-close').addEventListener('click', closeLb);
+  function closeLb(){
+    lb.classList.remove('open');
+    if(lbState.returnFocus && document.contains(lbState.returnFocus)) lbState.returnFocus.focus();
+    lbState.returnFocus = null;
+  }
+  lbCloseBtn.addEventListener('click', closeLb);
+  lbPrevBtn.addEventListener('click', function(){ stepLb(-1); });
+  lbNextBtn.addEventListener('click', function(){ stepLb(1); });
   lb.addEventListener('click', function(e){ if(e.target === lb) closeLb(); });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeLb(); });
+  /* 手機左右滑也可以換張 */
+  var lbTouchX = null;
+  lb.addEventListener('touchstart', function(e){
+    lbTouchX = e.changedTouches[0].clientX;
+  }, { passive:true });
+  lb.addEventListener('touchend', function(e){
+    if(lbTouchX === null) return;
+    var dx = e.changedTouches[0].clientX - lbTouchX;
+    lbTouchX = null;
+    if(dx <= -48) stepLb(1);
+    else if(dx >= 48) stepLb(-1);
+  }, { passive:true });
+  var bookKeyHandler = null; /* 由下方蒐集冊程式接手（燈箱關閉時才輪到它） */
+  document.addEventListener('keydown', function(e){
+    if(lb.classList.contains('open')){
+      if(e.key === 'Escape') closeLb();
+      else if(e.key === 'ArrowRight') stepLb(1);
+      else if(e.key === 'ArrowLeft') stepLb(-1);
+      else if(e.key === 'Tab'){
+        var focusables = lb.querySelectorAll('button:not(:disabled)');
+        if(focusables.length){
+          var first = focusables[0], last = focusables[focusables.length - 1];
+          if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+          else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+        }
+      }
+      return; /* 燈箱開著時，方向鍵換照片，不要翻到蒐集冊的頁 */
+    }
+    if(bookKeyHandler) bookKeyHandler(e);
+  });
+
+  /* ===== 相簿：讀 GitHub 目錄自動顯示照片 =====
+     之後只要把照片上傳到 GitHub 的 wedding/photos/<目錄>/，
+     網頁就會自己出現，不用改程式。
+     圖片網址用相對路徑 photos/<目錄>/<檔名>，在 GitHub Pages 上讀同站檔案；
+     只有在預覽環境（不是 Pages 網域、相對路徑讀不到照片）才改讀 Pages 上的同一份檔案。 */
+  var ALBUMS = [
+    { dir:'wedding-shoot', title:'婚紗照',   en:'wedding shoot', fallback:null },
+    { dir:'life',          title:'生活照',   en:'life',
+      fallback:['life-01.jpg','life-02.jpg','life-03.jpg','life-04.jpg','life-05.jpg'] },
+    { dir:'wedding-day',   title:'婚禮當天', en:'wedding day',   fallback:null }
+  ];
+  var API_BASE = 'https://api.github.com/repos/ooooldwuuuu/ooooldwuuuu.github.io/contents/wedding/photos/';
+  var ON_PAGES = window.location.hostname === 'ooooldwuuuu.github.io';
+  function photoSrc(dir, name){
+    var rel = 'photos/' + dir + '/' + encodeURIComponent(name);
+    return ON_PAGES ? rel : 'https://ooooldwuuuu.github.io/wedding/' + rel;
+  }
+  /* ===== 蒐集冊：封面 + 跨頁翻頁（一頁 9 張 3×3，一次攤開兩頁） ===== */
+  var albumState = {};
+  ALBUMS.forEach(function(a){ albumState[a.dir] = { album:a, names:[] }; });
+  /* 燈箱上一張／下一張用的整本清單（依蒐集冊裡的順序） */
+  lbProvider = function(dir){
+    var state = albumState[dir];
+    if(!state) return null;
+    return state.names.map(function(name, i){
+      return {
+        src: photoSrc(dir, name),
+        cap: state.album.en + ' · ' + pad(i + 1),
+        alt: '吳忠岳與黃雨婕的' + state.album.title + ' ' + (i + 1)
+      };
+    });
+  };
+  var bookState = { dir:null, spread:0, turning:false, returnFocus:null };
+  var bookOverlay = document.getElementById('book-overlay'),
+      bookPagesEl = document.getElementById('book-pages'),
+      bookLeftEl  = document.getElementById('book-page-left'),
+      bookRightEl = document.getElementById('book-page-right'),
+      bookPrevBtn = document.getElementById('book-prev'),
+      bookNextBtn = document.getElementById('book-next'),
+      bookIndicator = document.getElementById('book-indicator');
+
+  function totalPages(names){
+    var pages = Math.ceil(names.length / 9);
+    if(pages < 2) pages = 2;          /* 攤開至少兩頁，空相簿也是一跨頁 */
+    if(pages % 2) pages++;            /* 補成偶數頁，跨頁才配得起來 */
+    return pages;
+  }
+  function buildPageContent(state, pageIdx){
+    var album = state.album, names = state.names;
+    var wrap = document.createElement('div');
+    wrap.className = 'page-content ' + (pageIdx % 2 === 0 ? 'side-left' : 'side-right');
+    if(!names.length && pageIdx === 0){
+      /* 空相簿：左頁放封面同款佔位插圖，不報錯 */
+      var empty = document.createElement('div');
+      empty.className = 'page-empty';
+      var phSvg = document.querySelector('#cover-' + album.dir + ' svg');
+      if(phSvg) empty.appendChild(phSvg.cloneNode(true));
+      var b = document.createElement('b'); b.textContent = album.title;
+      var hand = document.createElement('span'); hand.className = 'hand'; hand.textContent = 'our story';
+      empty.appendChild(b); empty.appendChild(hand);
+      wrap.appendChild(empty);
+    } else {
+      var grid = document.createElement('div');
+      grid.className = 'page-grid';
+      for(var slot = 0; slot < 9; slot++){
+        var idx = pageIdx * 9 + slot;
+        if(idx < names.length){
+          var cap = album.en + ' · ' + pad(idx + 1);
+          var alt = '吳忠岳與黃雨婕的' + album.title + ' ' + (idx + 1);
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mini ph-btn';
+          btn.setAttribute('data-album', album.dir);
+          btn.setAttribute('data-index', idx);
+          btn.setAttribute('data-full', photoSrc(album.dir, names[idx]));
+          btn.setAttribute('data-cap', cap);
+          btn.setAttribute('data-alt', alt);
+          btn.setAttribute('aria-label', '放大看' + album.title + '照片 ' + (idx + 1));
+          var img = document.createElement('img');
+          img.src = photoSrc(album.dir, names[idx]);
+          img.alt = alt;
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          var num = document.createElement('span');
+          num.className = 'mini-num';
+          num.textContent = pad(idx + 1);
+          btn.appendChild(img); btn.appendChild(num);
+          grid.appendChild(btn);
+        } else {
+          var pocket = document.createElement('div');
+          pocket.className = 'pocket';
+          pocket.setAttribute('aria-hidden', 'true');
+          grid.appendChild(pocket);
+        }
+      }
+      wrap.appendChild(grid);
+    }
+    var pageNum = document.createElement('span');
+    pageNum.className = 'page-num';
+    pageNum.textContent = pageIdx + 1;
+    wrap.appendChild(pageNum);
+    return wrap;
+  }
+  function renderSpread(){
+    var state = albumState[bookState.dir];
+    if(!state) return;
+    var leftIdx = bookState.spread * 2, total = totalPages(state.names);
+    bookLeftEl.innerHTML = '';
+    bookLeftEl.appendChild(buildPageContent(state, leftIdx));
+    bookRightEl.innerHTML = '';
+    bookRightEl.appendChild(buildPageContent(state, leftIdx + 1));
+    bookIndicator.textContent = '第 ' + (leftIdx + 1) + '–' + (leftIdx + 2) + ' 頁 / 共 ' + total + ' 頁';
+    bookPrevBtn.disabled = bookState.turning || bookState.spread <= 0;
+    bookNextBtn.disabled = bookState.turning || bookState.spread >= total / 2 - 1;
+  }
+  function openBook(dir, trigger){
+    var state = albumState[dir];
+    if(!state) return;
+    bookState.dir = dir; bookState.spread = 0; bookState.turning = false;
+    bookState.returnFocus = trigger || document.activeElement;
+    document.getElementById('book-en').textContent = state.album.en;
+    document.getElementById('book-title').textContent = state.album.title;
+    bookOverlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    renderSpread();
+    document.getElementById('book-close').focus();
+  }
+  function closeBook(){
+    var leaf = bookPagesEl.querySelector('.page-leaf');
+    if(leaf) leaf.parentNode.removeChild(leaf);
+    bookState.turning = false;
+    bookOverlay.hidden = true;
+    document.body.style.overflow = '';
+    if(bookState.returnFocus && bookState.returnFocus.focus) bookState.returnFocus.focus();
+  }
+  function turnPage(dir){
+    var state = albumState[bookState.dir];
+    if(!state || bookState.turning) return;
+    var target = bookState.spread + dir;
+    if(target < 0 || target >= totalPages(state.names) / 2) return;
+    if(reduce){ bookState.spread = target; renderSpread(); return; }
+    bookState.turning = true;
+    bookPrevBtn.disabled = true; bookNextBtn.disabled = true;
+    /* 翻頁葉片：正面是正在翻走的那頁，背面是翻過去後落下的那頁；
+       葉片底下先換上翻開後會露出的那頁，動畫結束再整跨頁重繪 */
+    var leaf = document.createElement('div');
+    leaf.setAttribute('aria-hidden', 'true');
+    var front = document.createElement('div'), back = document.createElement('div');
+    if(dir > 0){
+      leaf.className = 'page-leaf from-right';
+      front.className = 'leaf-face front side-right';
+      front.appendChild(buildPageContent(state, bookState.spread * 2 + 1));
+      back.className = 'leaf-face back side-left';
+      back.appendChild(buildPageContent(state, target * 2));
+      bookRightEl.innerHTML = '';
+      bookRightEl.appendChild(buildPageContent(state, target * 2 + 1));
+    } else {
+      leaf.className = 'page-leaf from-left';
+      front.className = 'leaf-face front side-left';
+      front.appendChild(buildPageContent(state, bookState.spread * 2));
+      back.className = 'leaf-face back side-right';
+      back.appendChild(buildPageContent(state, target * 2 + 1));
+      bookLeftEl.innerHTML = '';
+      bookLeftEl.appendChild(buildPageContent(state, target * 2));
+    }
+    leaf.appendChild(front); leaf.appendChild(back);
+    leaf.querySelectorAll('button').forEach(function(btn){ btn.tabIndex = -1; });
+    bookPagesEl.appendChild(leaf);
+    void leaf.offsetWidth; /* 先讓起始角度生效，再開始翻 */
+    leaf.classList.add(dir > 0 ? 'turn-next' : 'turn-prev');
+    var done = false;
+    function finish(){
+      if(done) return; done = true;
+      bookState.spread = target; bookState.turning = false;
+      if(leaf.parentNode) leaf.parentNode.removeChild(leaf);
+      if(!bookOverlay.hidden) renderSpread();
+    }
+    leaf.addEventListener('transitionend', finish);
+    setTimeout(finish, 980);
+  }
+  document.querySelectorAll('.cover').forEach(function(btn){
+    btn.addEventListener('click', function(){ openBook(btn.getAttribute('data-album'), btn); });
+  });
+  document.getElementById('book-close').addEventListener('click', closeBook);
+  bookPrevBtn.addEventListener('click', function(){ turnPage(-1); });
+  bookNextBtn.addEventListener('click', function(){ turnPage(1); });
+  bookOverlay.addEventListener('click', function(e){ if(e.target === bookOverlay) closeBook(); });
+  bookKeyHandler = function(e){
+    if(bookOverlay.hidden) return;
+    if(e.key === 'Escape') closeBook();
+    else if(e.key === 'ArrowRight') turnPage(1);
+    else if(e.key === 'ArrowLeft') turnPage(-1);
+    else if(e.key === 'Tab'){
+      var focusables = bookOverlay.querySelectorAll('button:not(:disabled)');
+      if(!focusables.length) return;
+      var first = focusables[0], last = focusables[focusables.length - 1];
+      if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    }
+  };
+
+  /* 照片清單到位：更新封面（第一張）與張數提示；蒐集冊正開著就同步重繪 */
+  function setAlbumData(album, names){
+    var state = albumState[album.dir];
+    if(!state) return;
+    state.names = names.slice();
+    if(names.length){
+      var coverPhoto = document.getElementById('cover-' + album.dir);
+      if(coverPhoto){
+        coverPhoto.innerHTML = '';
+        var img = document.createElement('img');
+        img.src = photoSrc(album.dir, names[0]);
+        img.alt = '吳忠岳與黃雨婕的' + album.title + '封面';
+        img.decoding = 'async';
+        coverPhoto.appendChild(img);
+      }
+      var hint = document.getElementById('cover-hint-' + album.dir);
+      if(hint) hint.textContent = names.length + ' 張 · 點開翻閱';
+      var coverBtn = document.querySelector('.cover[data-album="' + album.dir + '"]');
+      if(coverBtn) coverBtn.setAttribute('aria-label', '打開' + album.title + '蒐集冊，共 ' + names.length + ' 張照片');
+    }
+    if(!bookOverlay.hidden && bookState.dir === album.dir){
+      var maxSpread = totalPages(state.names) / 2 - 1;
+      if(bookState.spread > maxSpread) bookState.spread = maxSpread;
+      renderSpread();
+    }
+  }
+  function loadAlbum(album){
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 8000) : null;
+    fetch(API_BASE + album.dir, {
+      headers:{ 'Accept':'application/vnd.github+json' },
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(res){
+      if(!res.ok) throw new Error('GitHub API ' + res.status);
+      return res.json();
+    }).then(function(items){
+      if(timer) clearTimeout(timer);
+      if(!Array.isArray(items)) throw new Error('unexpected response');
+      var names = items.filter(function(it){
+        return it && it.type === 'file' && /\.(jpe?g|png|webp|gif)$/i.test(it.name || '');
+      }).map(function(it){ return it.name; });
+      names.sort(function(a, b){
+        return a.localeCompare(b, undefined, { numeric:true, sensitivity:'base' });
+      });
+      setAlbumData(album, names);
+    }).catch(function(){
+      if(timer) clearTimeout(timer);
+      /* API 讀不到（例如被限流）：生活照用備援清單，其他相簿留佔位拍立得，不報錯給賓客看 */
+      if(album.fallback) setAlbumData(album, album.fallback);
+    });
+  }
+  if(window.fetch) ALBUMS.forEach(loadAlbum);
 })();
 </script>
 </body>
