@@ -394,6 +394,26 @@
     .page-leaf{transition:none}
   }
 
+  /* ===== 友情贊助 ===== */
+  .donate-lead{
+    max-width:30em;margin:0 auto;text-align:center;
+    font-size:clamp(16.5px,4.6vw,18.5px);line-height:2.15;font-weight:500;
+    letter-spacing:.08em;text-wrap:balance;
+  }
+  .qr-card{
+    position:relative;width:min(258px,78vw);margin:38px auto 0;
+    background:var(--photo-paper);border:1px solid var(--cream);
+    padding:16px 16px 18px;text-align:center;transform:rotate(-1deg);
+  }
+  .qr-card img{width:100%;max-width:212px;height:auto;display:block;margin:0 auto}
+  .qr-bank{margin:16px 0 0;font-size:15.5px;letter-spacing:.12em;color:var(--ink)}
+  .qr-account{
+    margin:2px 0 0;font-size:21px;font-weight:600;letter-spacing:.1em;color:var(--ink);
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    -webkit-user-select:text;user-select:text;
+  }
+  .donate-hint{text-align:center;font-size:13px;color:var(--ink-soft);letter-spacing:.12em;margin:20px 0 0}
+
   /* ===== Footer ===== */
   footer{padding:56px 22px calc(44px + max(env(safe-area-inset-bottom,0px),0px));text-align:center}
   footer .flower{display:block;margin:0 auto 10px;width:64px}
@@ -524,7 +544,7 @@
       <button type="button" class="flip-btn" id="invitation-flip" aria-pressed="false" aria-label="邀請函封面，點一下翻到背面看邀請函內頁">
         <span class="flip-inner">
           <span class="flip-face flip-face--front"><img src="images/invitation-cover.jpg" alt="邀請函封面：手繪新人插圖與尤加利花邊，寫著 We are married 2027.01.30"></span>
-          <span class="flip-face flip-face--back"><img src="images/invitation-inner.jpg" alt="邀請函背面（內頁）：吳忠岳、黃雨婕與我們的故事邀請文字"></span>
+          <span class="flip-face flip-face--back"><img src="images/invitation-inner.jpg" alt="邀請卡背面：粉紅底手繪頭像與吳忠岳、黃雨婕手寫名，故事文字，Time: 2027.01.30.，Location: 南島餐桌，Dress Code 三個咖啡色圓點"></span>
         </span>
       </button>
       <p class="flip-hint" aria-hidden="true"><span class="hand">tap to flip!</span><span class="flip-hint-front">點一下邀請函，翻到背面看看</span><span class="flip-hint-back">再點一下，翻回封面</span></p>
@@ -673,6 +693,27 @@
           <span class="cover-hint" id="cover-hint-wedding-day">點開翻閱 →</span>
         </span>
       </button>
+    </div>
+  </div>
+</section>
+
+<!-- 友情贊助 -->
+<section id="donate">
+  <div class="col">
+    <div class="sec-head reveal">
+      <p class="en">With Love</p>
+      <h2>友情贊助</h2>
+      <svg class="divider" viewBox="0 0 200 20" aria-hidden="true"><path d="M4 11 Q 52 4 100 10 T 196 9" fill="none" stroke="#7A8E76" stroke-width="1.8" stroke-linecap="round"/><circle cx="100" cy="10" r="2.6" fill="#D9B97E"/></svg>
+    </div>
+    <div class="reveal">
+      <p class="donate-lead">當天不收紅包<br>如果玩得開心歡迎抖內</p>
+      <div class="qr-card">
+        <span class="tape t1" aria-hidden="true"></span>
+        <img src="images/donate-qr.jpg" alt="國泰世華銀行收款 QR Code，掃描即可轉帳抖內" width="720" height="720">
+        <p class="qr-bank">(013) 國泰世華銀行</p>
+        <p class="qr-account">699513236704</p>
+      </div>
+      <p class="donate-hint">用手機看的話，長按帳號數字就能複製</p>
     </div>
   </div>
 </section>
