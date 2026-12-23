@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
+<script>if('scrollRestoration' in history)history.scrollRestoration='manual';</script>
 <link rel="icon" href="data:," />
 <title>吳忠岳 &amp; 黃雨婕 — 婚禮邀請 2027.01.30</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,6 +45,14 @@
   a{color:inherit}
   button{min-height:44px;font-family:inherit;cursor:pointer}
   img{max-width:100%}
+  /* 照片／影片不開放長按儲存、拖曳複製（友情贊助 QR 除外，要能長按辨識／儲存） */
+  img,video,.cover-photo,.mini-media,.flip-face{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+  .qr-card img{-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;-webkit-user-drag:auto}
+  /* 影片本身靜音：藏起原生控制列的喇叭／音量，保留播放、進度條、全螢幕 */
+  video::-webkit-media-controls-mute-button,
+  video::-webkit-media-controls-volume-slider,
+  video::-webkit-media-controls-volume-control-container,
+  video::-webkit-media-controls-volume-control-hover-background{display:none!important}
   .hand{font-family:"Caveat",cursive;letter-spacing:.02em}
   .col{max-width:640px;margin:0 auto;padding:0 22px}
   @media(min-width:900px){.col{max-width:680px}}
@@ -126,6 +135,7 @@
   .topnote nav a{font-size:13.5px;text-decoration:none;padding:10px 8px;letter-spacing:.12em;white-space:nowrap}
   .topnote nav a:hover{color:var(--sage-deep);text-decoration:underline wavy var(--sage) 1px;text-underline-offset:5px}
   @media(max-width:430px){.topnote nav a{padding:10px 5px;font-size:13px}}
+  @media(max-width:380px){.topnote-in{padding:8px 14px;gap:6px}.topnote .brand{font-size:19px}.topnote nav a{padding:10px 4px;letter-spacing:.08em}}
 
   /* ===== Hero ===== */
   /* isolation 把翻面卡片的 3D 合成層關在 Hero 內，不會蓋到導覽列上層 */
@@ -518,7 +528,7 @@
   <div class="topnote-in">
     <span class="brand">吳忠岳 <i>♥</i> 黃雨婕</span>
     <nav aria-label="頁面導覽">
-      <a href="#invitation">邀請</a><a href="#info">資訊</a><a href="#gallery">相簿</a>
+      <a href="#invitation">邀請</a><a href="#info">資訊</a><a href="#gallery">相簿</a><a href="#donate">抖內</a>
     </nav>
   </div>
 </div>
@@ -556,8 +566,8 @@
       <span class="tape t1" aria-hidden="true"></span>
       <button type="button" class="flip-btn" id="invitation-flip" aria-pressed="false" aria-label="邀請函封面，點一下翻到背面看邀請函內頁">
         <span class="flip-inner">
-          <span class="flip-face flip-face--front"><img src="images/invitation-cover.jpg" alt="邀請函封面：手繪新人插圖與尤加利花邊，寫著 We are married 2027.01.30"></span>
-          <span class="flip-face flip-face--back"><img src="images/invitation-inner.jpg" alt="邀請卡背面：粉紅底手繪頭像與吳忠岳、黃雨婕手寫名，故事文字，Time: 2027.01.30.，Location: 南島餐桌，Dress Code 三個咖啡色圓點"></span>
+          <span class="flip-face flip-face--front"><img draggable="false" src="images/invitation-cover.jpg" alt="邀請函封面：手繪新人插圖與尤加利花邊，寫著 We are married 2027.01.30"></span>
+          <span class="flip-face flip-face--back"><img draggable="false" src="images/invitation-inner.jpg" alt="邀請卡背面：粉紅底手繪頭像與吳忠岳、黃雨婕手寫名，故事文字，Time: 2027.01.30.，Location: 南島餐桌，Dress Code 三個咖啡色圓點"></span>
         </span>
       </button>
       <p class="flip-hint" aria-hidden="true"><span class="hand">tap to flip!</span><span class="flip-hint-front">點一下邀請函，翻到背面看看</span><span class="flip-hint-back">再點一下，翻回封面</span></p>
@@ -779,7 +789,7 @@
   <button type="button" class="lb-btn lb-prev" id="lb-prev" aria-label="上一張">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 3.8 Q9.6 8.8 8.6 12 Q9.6 15.2 15.4 20.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
   </button>
-  <figure><img id="lb-img" src="images/invitation-cover.jpg" alt="放大照片"><video id="lb-video" controls playsinline preload="metadata" hidden aria-label="相簿短影片"></video><figcaption id="lb-cap"></figcaption></figure>
+  <figure><img id="lb-img" draggable="false" src="images/invitation-cover.jpg" alt="放大照片"><video id="lb-video" controls muted controlsList="nodownload" playsinline preload="metadata" hidden aria-label="相簿短影片"></video><figcaption id="lb-cap"></figcaption></figure>
   <button type="button" class="lb-btn lb-next" id="lb-next" aria-label="下一張">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 3.8 Q14.4 8.8 15.4 12 Q14.4 15.2 8.6 20.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
   </button>
@@ -792,6 +802,32 @@
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* 每次重整都從最上面開始：不還原上次捲動位置（點導覽列錨點不受影響） */
+  if('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  function scrollTopNow(){
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto'; /* 避開 CSS smooth，立刻回到頂部 */
+    window.scrollTo(0, 0);
+    root.style.scrollBehavior = prev;
+  }
+  scrollTopNow();
+
+  /* 照片／影片不開放下載複製：只擋媒體本身，不全站擋右鍵；
+     友情贊助 QR 與帳號文字除外，要能長按辨識／複製 */
+  function isProtectedMedia(el){
+    if(!el || !el.closest) return false;
+    if(el.closest('.qr-card')) return false;
+    if(el.closest('figcaption')) return false;
+    return !!el.closest('img, video, .cover-photo, .mini-media, .flip-face');
+  }
+  document.addEventListener('contextmenu', function(e){
+    if(isProtectedMedia(e.target)) e.preventDefault();
+  });
+  document.addEventListener('dragstart', function(e){
+    if(isProtectedMedia(e.target)) e.preventDefault();
+  });
+
   /* 信封開場：點封蠟慢慢拆（封蠟鬆開→掀蓋→抽信→淡出，約 4.3 秒）；
      「直接進入」隨時可跳過，拆到一半按也立刻進去 */
   var env = document.getElementById('envelope');
@@ -803,6 +839,7 @@
     if(fast || reduce){
       envState = 'done';
       envTimers.forEach(clearTimeout); envTimers = [];
+      scrollTopNow();
       env.classList.add('skip');
       env.classList.add('opening');
       env.classList.add('opened');
@@ -811,9 +848,11 @@
     }
     if(envState === 'opening') return;
     envState = 'opening';
+    scrollTopNow();
     env.classList.add('opening');
     envTimers.push(setTimeout(function(){
       envState = 'done';
+      scrollTopNow();
       env.classList.add('opened');
       envTimers.push(setTimeout(removeEnvelope, 1500));
     }, 2850));
@@ -916,13 +955,14 @@
   function renderLb(){
     var item = lbState.items[lbState.index];
     if(!item) return;
-    stopLbVideo(); /* 切換前先停掉上一支影片，避免聲音疊在一起 */
+    stopLbVideo(); /* 切換前先停掉上一支影片，避免兩支同時播 */
     if(item.type === 'video'){
       lbImg.hidden = true;
       lbVideo.hidden = false;
       lbVideo.setAttribute('aria-label', item.alt);
+      lbVideo.muted = true;
       lbVideo.src = item.src;
-      /* 開燈箱是賓客點擊觸發的，直接有聲自動播放；被瀏覽器擋下時就留控制列讓賓客自己按 */
+      /* 開燈箱是賓客點擊觸發的，直接靜音自動播放（檔案本身無音軌，控制列也不顯示喇叭）；被瀏覽器擋下時就留控制列讓賓客自己按 */
       var playPromise = lbVideo.play();
       if(playPromise && playPromise.catch) playPromise.catch(function(){});
     } else {
@@ -1053,6 +1093,7 @@
     video.preload = 'metadata';
     video.muted = true;
     video.setAttribute('muted', '');
+    video.setAttribute('controlsList', 'nodownload');
     video.setAttribute('playsinline', '');
     video.setAttribute('aria-hidden', 'true');
     video.tabIndex = -1;
@@ -1146,6 +1187,7 @@
             var img = document.createElement('img');
             img.src = photoSrc(album.dir, names[idx]);
             img.alt = alt;
+            img.draggable = false;
             img.loading = 'lazy';
             img.decoding = 'async';
             media.appendChild(img);
@@ -1285,6 +1327,7 @@
           var img = document.createElement('img');
           img.src = photoSrc(album.dir, names[0]);
           img.alt = '吳忠岳與黃雨婕的' + album.title + '封面';
+          img.draggable = false;
           img.decoding = 'async';
           coverPhoto.appendChild(img);
         }
