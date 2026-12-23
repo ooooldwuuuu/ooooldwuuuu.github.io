@@ -275,8 +275,17 @@
   .cover:nth-child(3){transform:rotate(-1.1deg)}
   .cover:hover{transform:rotate(0) translateY(-4px)}
   .cover:focus-visible{outline:2px dashed var(--sage-deep);outline-offset:5px}
-  .cover-photo{display:block;aspect-ratio:4/4.35;overflow:hidden;background:var(--paper)}
-  .cover-photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .cover-photo{display:block;position:relative;aspect-ratio:4/4.35;overflow:hidden;background:var(--paper)}
+  .cover-photo img,.cover-photo video{width:100%;height:100%;object-fit:cover;display:block}
+  .cover-photo video{pointer-events:none}
+  /* 影片格子的手繪播放小圖示：米白圓圈＋炭黑三角形，平塗無陰影 */
+  .play-badge{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-3deg);
+    width:32px;height:32px;pointer-events:none;z-index:1;
+  }
+  .play-badge svg{width:100%;height:100%;display:block}
+  .cover-photo .play-badge{width:46px;height:46px}
+  @media(max-width:560px){.cover-photo .play-badge{width:36px;height:36px}.play-badge{width:24px;height:24px}}
   .cover .ph-empty{
     height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
     border:1.8px dashed rgba(35,35,35,.4);color:var(--ink-soft);text-align:center;padding:10px;background:var(--paper);
@@ -339,7 +348,9 @@
   .mini:nth-child(even){transform:rotate(1.2deg)}
   .mini:hover{transform:rotate(0);z-index:2}
   .mini:focus-visible{outline:2px dashed var(--sage-deep);outline-offset:2px;z-index:2}
-  .mini img{width:100%;flex:1;min-height:0;object-fit:cover;display:block}
+  .mini-media{position:relative;display:block;width:100%;flex:1;min-height:0;overflow:hidden;background:var(--paper)}
+  .mini-media img,.mini-media video{width:100%;height:100%;object-fit:cover;display:block}
+  .mini-media video{pointer-events:none}
   .mini-num{font-family:"Caveat",cursive;font-size:14px;line-height:1.5;text-align:center;color:var(--ink-soft)}
   @media(max-width:560px){.mini{padding:3px 3px 0}.mini-num{font-size:11px;line-height:1.35}}
   .mini::before{
@@ -427,7 +438,9 @@
   .lightbox{position:fixed;inset:0;background:rgba(35,35,35,.9);display:none;place-items:center;z-index:150;padding:22px}
   .lightbox.open{display:grid}
   .lightbox figure{margin:0;background:var(--photo-paper);padding:12px 12px 8px;max-width:min(92vw,480px);transform:rotate(-1deg)}
-  .lightbox img{width:100%;max-height:74vh;object-fit:contain;display:block}
+  .lightbox img,.lightbox video{width:100%;max-width:100%;max-height:74vh;object-fit:contain;display:block}
+  .lightbox video{background:var(--ink)}
+  .lightbox img[hidden],.lightbox video[hidden]{display:none}
   .lightbox figcaption{font-family:"Caveat",cursive;font-size:22px;text-align:center;padding:8px 0 6px;color:var(--ink)}
   .lb-btn{
     /* z-index 讓按鈕都在照片前方：照片 figure 有 transform 會蓋住排在它前面的
@@ -646,7 +659,7 @@
       <p class="en">Gallery</p>
       <h2>我們的故事</h2>
       <svg class="divider" viewBox="0 0 200 20" aria-hidden="true"><path d="M4 11 Q 52 4 100 10 T 196 9" fill="none" stroke="#7A8E76" stroke-width="1.8" stroke-linecap="round"/><circle cx="100" cy="10" r="2.6" fill="#D9B97E"/></svg>
-      <p class="sec-lead">照片陸續放進來，點蒐集冊翻翻看。</p>
+      <p class="sec-lead">照片和短影片陸續放進來，點蒐集冊翻翻看。</p>
     </div>
     <!-- 三本蒐集冊封面：照片由下方 JS 讀 GitHub 目錄自動載入，
          封面用該相簿第一張照片；還沒有照片時先顯示佔位插圖，點封面打開跨頁蒐集冊 -->
@@ -756,18 +769,18 @@
       <span class="book-indicator" id="book-indicator" aria-live="polite"></span>
       <button type="button" class="book-btn" id="book-next">下一頁 →</button>
     </div>
-    <p class="book-tip">點照片可以放大看</p>
+    <p class="book-tip">點照片可以放大看，點影片可以播放</p>
   </div>
 </div>
 
 <!-- Lightbox -->
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="照片放大">
-  <button type="button" class="lb-btn lb-close" id="lb-close" aria-label="關閉照片">✕</button>
-  <button type="button" class="lb-btn lb-prev" id="lb-prev" aria-label="上一張照片">
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="照片與影片放大">
+  <button type="button" class="lb-btn lb-close" id="lb-close" aria-label="關閉">✕</button>
+  <button type="button" class="lb-btn lb-prev" id="lb-prev" aria-label="上一張">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 3.8 Q9.6 8.8 8.6 12 Q9.6 15.2 15.4 20.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
   </button>
-  <figure><img id="lb-img" src="images/invitation-cover.jpg" alt="放大照片"><figcaption id="lb-cap"></figcaption></figure>
-  <button type="button" class="lb-btn lb-next" id="lb-next" aria-label="下一張照片">
+  <figure><img id="lb-img" src="images/invitation-cover.jpg" alt="放大照片"><video id="lb-video" controls playsinline preload="metadata" hidden aria-label="相簿短影片"></video><figcaption id="lb-cap"></figcaption></figure>
+  <button type="button" class="lb-btn lb-next" id="lb-next" aria-label="下一張">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 3.8 Q14.4 8.8 15.4 12 Q14.4 15.2 8.6 20.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
   </button>
   <p class="lb-count" id="lb-count" aria-live="polite"></p>
@@ -885,6 +898,7 @@
      關閉後蒐集冊還停在原本那一跨頁，焦點也回到原本點的那張小照片。 */
   var lb = document.getElementById('lightbox'),
       lbImg = document.getElementById('lb-img'),
+      lbVideo = document.getElementById('lb-video'),
       lbCap = document.getElementById('lb-cap'),
       lbCount = document.getElementById('lb-count'),
       lbPrevBtn = document.getElementById('lb-prev'),
@@ -892,18 +906,39 @@
       lbCloseBtn = document.getElementById('lb-close');
   var lbState = { items:[], index:0, returnFocus:null };
   var lbProvider = null; /* 由下方相簿程式提供：給相簿目錄，回傳整本照片清單 */
+  function stopLbVideo(){
+    if(!lbVideo.paused) lbVideo.pause();
+    if(lbVideo.getAttribute('src')){
+      lbVideo.removeAttribute('src');
+      try{ lbVideo.load(); }catch(e){}
+    }
+  }
   function renderLb(){
     var item = lbState.items[lbState.index];
     if(!item) return;
-    lbImg.src = item.src;
-    lbImg.alt = item.alt;
+    stopLbVideo(); /* 切換前先停掉上一支影片，避免聲音疊在一起 */
+    if(item.type === 'video'){
+      lbImg.hidden = true;
+      lbVideo.hidden = false;
+      lbVideo.setAttribute('aria-label', item.alt);
+      lbVideo.src = item.src;
+      /* 開燈箱是賓客點擊觸發的，直接有聲自動播放；被瀏覽器擋下時就留控制列讓賓客自己按 */
+      var playPromise = lbVideo.play();
+      if(playPromise && playPromise.catch) playPromise.catch(function(){});
+    } else {
+      lbVideo.hidden = true;
+      lbImg.hidden = false;
+      lbImg.src = item.src;
+      lbImg.alt = item.alt;
+    }
     lbCap.textContent = item.cap;
     lbCount.textContent = (lbState.index + 1) + ' / ' + lbState.items.length;
     lbPrevBtn.disabled = lbState.index <= 0;
     lbNextBtn.disabled = lbState.index >= lbState.items.length - 1;
-    /* 先把左右鄰居載好，切換時不用等 */
+    /* 先把左右鄰居的照片載好，切換時不用等（影片不預載，省賓客流量） */
     [lbState.index - 1, lbState.index + 1].forEach(function(i){
-      if(lbState.items[i]){ var pre = new Image(); pre.src = lbState.items[i].src; }
+      var neighbor = lbState.items[i];
+      if(neighbor && neighbor.type !== 'video'){ var pre = new Image(); pre.src = neighbor.src; }
     });
   }
   function stepLb(delta){
@@ -925,6 +960,7 @@
       /* 拿不到整本清單時，至少先放大這一張 */
       lbState.items = [{
         src: el.getAttribute('data-full'),
+        type: el.getAttribute('data-type') || 'photo',
         cap: el.getAttribute('data-cap') || '',
         alt: el.getAttribute('data-alt') || '放大照片'
       }];
@@ -936,6 +972,7 @@
     lbCloseBtn.focus();
   });
   function closeLb(){
+    stopLbVideo();
     lb.classList.remove('open');
     if(lbState.returnFocus && document.contains(lbState.returnFocus)) lbState.returnFocus.focus();
     lbState.returnFocus = null;
@@ -947,6 +984,8 @@
   /* 手機左右滑也可以換張 */
   var lbTouchX = null;
   lb.addEventListener('touchstart', function(e){
+    /* 在影片上滑是操作播放器（例如拖進度條），不要誤判成換張 */
+    if(e.target === lbVideo || (e.target.closest && e.target.closest('video'))){ lbTouchX = null; return; }
     lbTouchX = e.changedTouches[0].clientX;
   }, { passive:true });
   lb.addEventListener('touchend', function(e){
@@ -960,10 +999,11 @@
   document.addEventListener('keydown', function(e){
     if(lb.classList.contains('open')){
       if(e.key === 'Escape') closeLb();
-      else if(e.key === 'ArrowRight') stepLb(1);
-      else if(e.key === 'ArrowLeft') stepLb(-1);
+      /* 焦點在影片播放器上時，左右鍵留給播放器快轉／倒轉；其他時候換張 */
+      else if(e.key === 'ArrowRight' && document.activeElement !== lbVideo) stepLb(1);
+      else if(e.key === 'ArrowLeft' && document.activeElement !== lbVideo) stepLb(-1);
       else if(e.key === 'Tab'){
-        var focusables = lb.querySelectorAll('button:not(:disabled)');
+        var focusables = lb.querySelectorAll('button:not(:disabled), video[controls]:not([hidden])');
         if(focusables.length){
           var first = focusables[0], last = focusables[focusables.length - 1];
           if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
@@ -975,17 +1015,55 @@
     if(bookKeyHandler) bookKeyHandler(e);
   });
 
-  /* ===== 相簿：讀 GitHub 目錄自動顯示照片 =====
-     之後只要把照片上傳到 GitHub 的 wedding/photos/<目錄>/，
-     網頁就會自己出現，不用改程式。
-     圖片網址用相對路徑 photos/<目錄>/<檔名>，在 GitHub Pages 上讀同站檔案；
-     只有在預覽環境（不是 Pages 網域、相對路徑讀不到照片）才改讀 Pages 上的同一份檔案。 */
+  /* ===== 相簿：讀 GitHub 目錄自動顯示照片與短影片 =====
+     之後只要把照片或短影片（mp4／webm）上傳到 GitHub 的 wedding/photos/<目錄>/，
+     網頁就會自己出現、依檔名與照片混排，不用改程式。
+     檔案網址用相對路徑 photos/<目錄>/<檔名>，在 GitHub Pages 上讀同站檔案；
+     只有在預覽環境（不是 Pages 網域、相對路徑讀不到檔案）才改讀 Pages 上的同一份檔案。 */
   var ALBUMS = [
     { dir:'wedding-shoot', title:'婚紗照',   en:'wedding shoot', fallback:null },
     { dir:'life',          title:'生活照',   en:'life',
-      fallback:['life-01.jpg','life-02.jpg','life-03.jpg','life-04.jpg','life-05.jpg'] },
+      fallback:['life-01.jpg','life-02.jpg','life-03.jpg','life-04.jpg','life-05.jpg','life-06.jpg'] },
     { dir:'wedding-day',   title:'婚禮當天', en:'wedding day',   fallback:null }
   ];
+  function isVideoName(name){ return /\.(mp4|webm)$/i.test(name || ''); }
+  /* 手繪風播放小圖示：微歪的米白圓圈＋炭黑三角形，平塗、無陰影漸層 */
+  function makePlayBadge(){
+    var badge = document.createElement('span');
+    badge.className = 'play-badge';
+    badge.setAttribute('aria-hidden', 'true');
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 48 48');
+    var circle = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    circle.setAttribute('d', 'M24.6 3.4 C35.8 3.8 44.4 12.4 44.6 23.6 C44.8 35.2 36 44.4 24.2 44.6 C12.8 44.8 3.6 36.2 3.4 24.8 C3.2 13.4 12.6 3.9 24.6 3.4 Z');
+    circle.setAttribute('fill', '#FAF8F4');
+    circle.setAttribute('stroke', '#232323');
+    circle.setAttribute('stroke-width', '2.4');
+    circle.setAttribute('stroke-linecap', 'round');
+    var tri = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    tri.setAttribute('d', 'M19.4 15.6 Q19.2 24 19.6 32.2 Q26.4 28.2 33.2 24.1 Q26.2 19.8 19.4 15.6 Z');
+    tri.setAttribute('fill', '#232323');
+    svg.appendChild(circle); svg.appendChild(tri);
+    badge.appendChild(svg);
+    return badge;
+  }
+  /* 格子／封面用的影片封面：靜音、只載 metadata，seek 到 0.1 秒顯示第一幀（避免黑畫面） */
+  function makeThumbVideo(src){
+    var video = document.createElement('video');
+    video.preload = 'metadata';
+    video.muted = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('aria-hidden', 'true');
+    video.tabIndex = -1;
+    video.addEventListener('loadedmetadata', function(){
+      if(video.duration && video.duration > 0.15){
+        try{ video.currentTime = 0.1; }catch(e){}
+      }
+    });
+    video.src = src;
+    return video;
+  }
   var API_BASE = 'https://api.github.com/repos/ooooldwuuuu/ooooldwuuuu.github.io/contents/wedding/photos/';
   var ON_PAGES = window.location.hostname === 'ooooldwuuuu.github.io';
   function photoSrc(dir, name){
@@ -1000,10 +1078,12 @@
     var state = albumState[dir];
     if(!state) return null;
     return state.names.map(function(name, i){
+      var video = isVideoName(name);
       return {
         src: photoSrc(dir, name),
+        type: video ? 'video' : 'photo',
         cap: state.album.en + ' · ' + pad(i + 1),
-        alt: '吳忠岳與黃雨婕的' + state.album.title + ' ' + (i + 1)
+        alt: '吳忠岳與黃雨婕的' + state.album.title + (video ? '短影片 ' : '照片 ') + (i + 1)
       };
     });
   };
@@ -1042,26 +1122,38 @@
       for(var slot = 0; slot < 9; slot++){
         var idx = pageIdx * 9 + slot;
         if(idx < names.length){
+          var video = isVideoName(names[idx]);
           var cap = album.en + ' · ' + pad(idx + 1);
-          var alt = '吳忠岳與黃雨婕的' + album.title + ' ' + (idx + 1);
+          var alt = '吳忠岳與黃雨婕的' + album.title + (video ? '短影片 ' : '照片 ') + (idx + 1);
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'mini ph-btn';
           btn.setAttribute('data-album', album.dir);
           btn.setAttribute('data-index', idx);
           btn.setAttribute('data-full', photoSrc(album.dir, names[idx]));
+          btn.setAttribute('data-type', video ? 'video' : 'photo');
           btn.setAttribute('data-cap', cap);
           btn.setAttribute('data-alt', alt);
-          btn.setAttribute('aria-label', '放大看' + album.title + '照片 ' + (idx + 1));
-          var img = document.createElement('img');
-          img.src = photoSrc(album.dir, names[idx]);
-          img.alt = alt;
-          img.loading = 'lazy';
-          img.decoding = 'async';
+          btn.setAttribute('aria-label', video
+            ? '播放' + album.title + '短影片 ' + (idx + 1)
+            : '放大看' + album.title + '照片 ' + (idx + 1));
+          var media = document.createElement('span');
+          media.className = 'mini-media';
+          if(video){
+            media.appendChild(makeThumbVideo(photoSrc(album.dir, names[idx])));
+            media.appendChild(makePlayBadge());
+          } else {
+            var img = document.createElement('img');
+            img.src = photoSrc(album.dir, names[idx]);
+            img.alt = alt;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            media.appendChild(img);
+          }
           var num = document.createElement('span');
           num.className = 'mini-num';
           num.textContent = pad(idx + 1);
-          btn.appendChild(img); btn.appendChild(num);
+          btn.appendChild(media); btn.appendChild(num);
           grid.appendChild(btn);
         } else {
           var pocket = document.createElement('div');
@@ -1185,16 +1277,22 @@
       var coverPhoto = document.getElementById('cover-' + album.dir);
       if(coverPhoto){
         coverPhoto.innerHTML = '';
-        var img = document.createElement('img');
-        img.src = photoSrc(album.dir, names[0]);
-        img.alt = '吳忠岳與黃雨婕的' + album.title + '封面';
-        img.decoding = 'async';
-        coverPhoto.appendChild(img);
+        if(isVideoName(names[0])){
+          /* 封面第一個檔案是影片：同樣顯示第一幀加播放圖示 */
+          coverPhoto.appendChild(makeThumbVideo(photoSrc(album.dir, names[0])));
+          coverPhoto.appendChild(makePlayBadge());
+        } else {
+          var img = document.createElement('img');
+          img.src = photoSrc(album.dir, names[0]);
+          img.alt = '吳忠岳與黃雨婕的' + album.title + '封面';
+          img.decoding = 'async';
+          coverPhoto.appendChild(img);
+        }
       }
       var hint = document.getElementById('cover-hint-' + album.dir);
       if(hint) hint.textContent = names.length + ' 張 · 點開翻閱';
       var coverBtn = document.querySelector('.cover[data-album="' + album.dir + '"]');
-      if(coverBtn) coverBtn.setAttribute('aria-label', '打開' + album.title + '蒐集冊，共 ' + names.length + ' 張照片');
+      if(coverBtn) coverBtn.setAttribute('aria-label', '打開' + album.title + '蒐集冊，共 ' + names.length + ' 張照片與影片');
     }
     if(!bookOverlay.hidden && bookState.dir === album.dir){
       var maxSpread = totalPages(state.names) / 2 - 1;
@@ -1215,7 +1313,7 @@
       if(timer) clearTimeout(timer);
       if(!Array.isArray(items)) throw new Error('unexpected response');
       var names = items.filter(function(it){
-        return it && it.type === 'file' && /\.(jpe?g|png|webp|gif)$/i.test(it.name || '');
+        return it && it.type === 'file' && /\.(jpe?g|png|webp|gif|mp4|webm)$/i.test(it.name || '');
       }).map(function(it){ return it.name; });
       names.sort(function(a, b){
         return a.localeCompare(b, undefined, { numeric:true, sensitivity:'base' });
