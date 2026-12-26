@@ -1772,6 +1772,85 @@
     ensureUid().catch(function(){ /* 登入失敗先不打擾賓客，送出時會再試並提示 */ });
   }
 
+  /* 訪客瀏覽紀錄：寫入 Firestore visits，後台查看。賓客完全無感：
+     只監聽匿名登入的 uid（不主動觸發登入、不重試），登入失敗就放棄；
+     任何記錄失敗一律靜默，絕不跳錯誤、不擋功能、不跳建議紙條。
+     pageview 每個 session 一次；四個區塊第一次進入畫面各記一次。 */
+  (function(){
+    try{
+      if(!db || !auth) return;
+      var visitUid = null, pending = [];
+      function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+      function ssSet(k){ try{ sessionStorage.setItem(k, '1'); }catch(e){} }
+      function trunc(s, n){ return (s == null ? '' : String(s)).slice(0, n); }
+      var params = null;
+      try{ params = new URLSearchParams(location.search); }catch(e){}
+      var base = {
+        referrer: trunc(document.referrer || '', 200),
+        source: trunc(params ? (params.get('g') || params.get('utm_source') || '') : '', 50),
+        ua: trunc(navigator.userAgent || '', 200),
+        lang: trunc(navigator.language || '', 20),
+        screen: window.screen ? (screen.width + 'x' + screen.height) : ''
+      };
+      function send(type, section){
+        if(!visitUid){ pending.push({ type: type, section: section }); return; }
+        try{
+          db.collection('visits').add({
+            uid: visitUid,
+            type: type,
+            section: section,
+            referrer: base.referrer,
+            source: base.source,
+            ua: base.ua,
+            lang: base.lang,
+            screen: base.screen,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          }).catch(function(){ /* 靜默：規則未發布／離線／預覽環境連不到都不打擾賓客 */ });
+        }catch(e){}
+      }
+      function mark(key, type, section){
+        if(ssGet(key)) return;
+        ssSet(key);
+        send(type, section);
+      }
+      mark('visit-pageview', 'pageview', '');
+      /* 留言區塊的 DOM id 是 guestbook，紀錄裡送 messages */
+      var sectionMap = { info: 'info', gallery: 'gallery', guestbook: 'messages', donate: 'donate' };
+      if('IntersectionObserver' in window){
+        var visitIO = new IntersectionObserver(function(entries){
+          entries.forEach(function(en){
+            if(!en.isIntersecting) return;
+            var name = sectionMap[en.target.id];
+            if(!name) return;
+            visitIO.unobserve(en.target);
+            mark('visit-section-' + name, 'section', name);
+          });
+        }, { rootMargin: '0px 0px -15% 0px' });
+        Object.keys(sectionMap).forEach(function(id){
+          var el = document.getElementById(id);
+          if(el) visitIO.observe(el);
+        });
+      }
+      function onUid(uid){
+        if(!uid || visitUid) return;
+        visitUid = uid;
+        var queued = pending;
+        pending = [];
+        queued.forEach(function(ev){ send(ev.type, ev.section); });
+      }
+      if(auth.currentUser && auth.currentUser.uid){
+        onUid(auth.currentUser.uid);
+      }else{
+        var unsubVisit = auth.onAuthStateChanged(function(user){
+          if(user && user.uid){
+            onUid(user.uid);
+            if(unsubVisit) unsubVisit();
+          }
+        }, function(){ /* 登入狀態讀取失敗：放棄記錄，靜默 */ });
+      }
+    }catch(e){ /* 瀏覽紀錄任何異常都不影響頁面 */ }
+  })();
+
   function formatDate(ts){
     if(!ts || typeof ts.toDate !== 'function') return '';
     var d = ts.toDate();
