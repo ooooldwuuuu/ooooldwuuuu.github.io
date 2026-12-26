@@ -428,6 +428,107 @@
     .page-leaf{transition:none}
   }
 
+  /* ===== 留言板 ===== */
+  .gb-form{
+    position:relative;max-width:520px;margin:10px auto 0;
+    background:var(--photo-paper);border:1px solid var(--cream);
+    padding:30px 24px 22px;
+  }
+  @media(max-width:430px){.gb-form{padding:26px 18px 20px}}
+  /* 建議紙條（送出／讀取逾時或登入失敗時出現，受限環境按下送出也會先跳）：手繪紙條感。
+     放在送出按鈕下方，按下送出當下就看得到，不用往上捲找 */
+  .gb-env-tip{
+    position:relative;max-width:520px;margin:10px auto 26px;
+    background:var(--paper-2);border:1.8px dashed rgba(122,142,118,.8);
+    border-radius:var(--wobble-sm);padding:20px 22px 18px;text-align:center;
+    transform:rotate(-.6deg);
+  }
+  .gb-form .gb-env-tip{max-width:none;margin:18px 0 4px}
+  .gb-env-tip[hidden]{display:none}
+  .gb-env-tip p{margin:0;font-size:15px;line-height:1.9;letter-spacing:.08em}
+  .gb-env-copy{margin-top:12px;padding:10px 24px;min-height:48px;font-size:14.5px}
+  .gb-field{margin-bottom:18px}
+  .gb-field label{display:block;font-size:14.5px;font-weight:700;letter-spacing:.18em;margin-bottom:8px}
+  .gb-field input,.gb-field textarea{
+    width:100%;font-family:inherit;font-size:16px;letter-spacing:.06em;line-height:1.8;color:var(--ink);
+    background:var(--paper-2);border:1.5px solid rgba(35,35,35,.4);
+    border-radius:14px 4px 16px 5px/5px 16px 4px 14px;
+    padding:11px 14px;appearance:none;-webkit-appearance:none;
+    /* 輸入框要能長按貼上、選取文字，不受照片防下載影響 */
+    -webkit-user-select:text;user-select:text;-webkit-touch-callout:default;
+  }
+  .gb-field textarea{resize:vertical;min-height:118px}
+  .gb-field input::placeholder,.gb-field textarea::placeholder{color:var(--ink-soft);opacity:.75}
+  .gb-field input:focus,.gb-field textarea:focus{outline:none;border-color:var(--sage-deep);background:var(--paper)}
+  .gb-count{text-align:right;font-size:12.5px;color:var(--ink-soft);margin:6px 2px 0;letter-spacing:.08em;line-height:1.4}
+  .gb-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .gb-status{flex:1 1 180px;margin:0;font-size:14px;color:var(--sage-deep);letter-spacing:.08em;line-height:1.7;min-height:1.7em}
+  .gb-status.is-error{color:var(--red)}
+  .gb-submit{
+    border:1.8px solid var(--red);background:var(--red);color:#FFF9F2;
+    border-radius:var(--wobble);padding:13px 30px;min-height:52px;
+    font-size:15.5px;font-weight:700;letter-spacing:.16em;text-indent:.16em;
+    transition:background .3s,border-color .3s,opacity .3s;
+  }
+  .gb-submit:hover:not(:disabled){background:var(--red-deep);border-color:var(--red-deep)}
+  .gb-submit:disabled{opacity:.55;cursor:default}
+  .gb-submit:focus-visible{outline:2px dashed var(--sage-deep);outline-offset:4px}
+  .gb-list{max-width:560px;margin:48px auto 0;display:grid;grid-template-columns:1fr;gap:28px}
+  @media(min-width:640px){.gb-list{max-width:640px;grid-template-columns:1fr 1fr;gap:30px 22px}}
+  .gb-card{
+    position:relative;min-width:0;
+    background:var(--photo-paper);border:1px solid var(--cream);
+    padding:24px 20px 16px;
+  }
+  .gb-card:nth-child(odd){transform:rotate(-.9deg)}
+  .gb-card:nth-child(even){transform:rotate(.8deg)}
+  .gb-card::before{
+    content:"";position:absolute;top:-11px;left:50%;width:74px;height:22px;z-index:1;
+    transform:translateX(-50%) rotate(-3deg);background:rgba(234,219,200,.75);
+    border-left:1.5px dashed rgba(35,35,35,.18);border-right:1.5px dashed rgba(35,35,35,.18);
+  }
+  .gb-card:nth-child(even)::before{background:rgba(217,185,126,.5);transform:translateX(-50%) rotate(3deg)}
+  .gb-msg{margin:0;font-size:15.5px;line-height:1.9;white-space:pre-wrap;overflow-wrap:break-word}
+  .gb-meta{
+    display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    margin:16px 0 0;padding-top:10px;border-top:1.5px dashed rgba(122,142,118,.55);
+  }
+  .gb-who{font-weight:700;letter-spacing:.14em;font-size:15px;overflow-wrap:break-word;min-width:0}
+  .gb-date-wrap{display:inline-flex;align-items:baseline;gap:7px;white-space:nowrap;flex:0 0 auto}
+  .gb-date{font-family:"Caveat",cursive;font-size:18px;color:var(--sage-deep);white-space:nowrap}
+  .gb-edited{font-size:12px;color:var(--ink-soft);letter-spacing:.1em}
+  /* 自己的留言才出現的小字操作（編輯／刪除／儲存／取消）：手繪波浪底線、低調不搶戲 */
+  .gb-own{display:flex;justify-content:flex-end;align-items:center;gap:2px;margin-top:2px}
+  .gb-text-btn{
+    background:none;border:none;padding:8px 7px;min-height:40px;
+    font-size:13px;letter-spacing:.14em;color:var(--ink-soft);
+    text-decoration:underline wavy rgba(122,142,118,.65) 1px;text-underline-offset:4px;
+    transition:color .3s;
+  }
+  .gb-text-btn:hover:not(:disabled){color:var(--sage-deep)}
+  .gb-text-btn.is-primary{color:var(--sage-deep);font-weight:700}
+  .gb-text-btn.is-danger:hover:not(:disabled){color:var(--red);text-decoration-color:rgba(184,74,57,.6)}
+  .gb-text-btn.is-confirm-delete{color:var(--red);font-weight:700;text-decoration-color:rgba(184,74,57,.6)}
+  .gb-text-btn:disabled{opacity:.5;cursor:default}
+  .gb-text-btn:focus-visible{outline:2px dashed var(--sage-deep);outline-offset:2px}
+  .gb-confirm-text{font-size:13px;color:var(--ink-soft);letter-spacing:.06em;margin-right:2px}
+  .gb-edit-input{
+    width:100%;font-family:inherit;font-size:15.5px;letter-spacing:.06em;line-height:1.8;color:var(--ink);
+    background:var(--paper-2);border:1.5px solid rgba(35,35,35,.4);
+    border-radius:14px 4px 16px 5px/5px 16px 4px 14px;
+    padding:10px 12px;appearance:none;-webkit-appearance:none;resize:vertical;min-height:96px;
+    -webkit-user-select:text;user-select:text;-webkit-touch-callout:default;
+  }
+  .gb-edit-input:focus{outline:none;border-color:var(--sage-deep);background:var(--paper)}
+  .gb-edit-input:disabled{opacity:.6}
+  .gb-card-status{margin:6px 0 0;font-size:13.5px;color:var(--red);letter-spacing:.06em;line-height:1.7}
+  .gb-note{
+    grid-column:1/-1;margin:0;text-align:center;color:var(--ink-soft);font-size:15px;
+    border:1.8px dashed rgba(35,35,35,.3);padding:30px 22px;line-height:1.9;
+  }
+  .gb-note .hand{display:block;font-size:24px;color:var(--sage-deep);margin-bottom:2px}
+  @media (prefers-reduced-motion: reduce){.gb-submit,.gb-text-btn{transition:none}}
+
   /* ===== 友情贊助 ===== */
   .donate-lead{
     max-width:30em;margin:0 auto;text-align:center;
@@ -486,6 +587,36 @@
     bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     margin:0;color:var(--cream);font-family:"Caveat",cursive;font-size:21px;letter-spacing:.08em;
   }
+
+  /* ===== 回到最上方（右下角手繪圓鈕，半透明，捲過一屏才淡入） ===== */
+  .to-top{
+    position:fixed;right:18px;
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    /* 圖層低於導覽列(100)、相簿(140)、燈箱(150)、信封(200) */
+    z-index:90;width:48px;height:48px;padding:0;display:grid;place-items:center;
+    /* 外框與箭頭用半透明炭黑、底色半透明紙色，整顆輕輕融入背景 */
+    border:1.8px solid rgba(35,35,35,.6);border-radius:var(--wobble-sm);
+    background:rgba(250,248,244,.75);color:rgba(35,35,35,.6);
+    opacity:0;visibility:hidden;transform:translateY(8px);pointer-events:none;
+    transition:opacity .45s ease,transform .45s ease,visibility .45s,
+      border-color .3s ease,color .3s ease,background-color .3s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .to-top.show{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+  .to-top.show:hover,.to-top.show:active,.to-top.show:focus-visible{
+    border-color:rgba(35,35,35,.95);color:rgba(35,35,35,.95);
+    background:rgba(250,248,244,.95);
+  }
+  .to-top:focus-visible{outline:2px dashed var(--sage-deep);outline-offset:3px}
+  .to-top svg{width:20px;height:20px;display:block}
+  /* 燈箱或相簿打開時藏起來，不擋關閉與切換按鈕 */
+  body:has(.lightbox.open) .to-top,
+  body:has(.book-overlay:not([hidden])) .to-top{
+    opacity:0!important;visibility:hidden;pointer-events:none;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .to-top{transition:opacity .01s,visibility .01s;transform:none}
+  }
 </style>
 <noscript><style>.envelope-screen{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
@@ -541,7 +672,7 @@
   <div class="topnote-in">
     <span class="brand">吳忠岳 <i>♥</i> 黃雨婕</span>
     <nav aria-label="頁面導覽">
-      <a href="#invitation">邀請</a><a href="#info">資訊</a><a href="#gallery">相簿</a><a href="#donate">抖內</a>
+      <a href="#info">資訊</a><a href="#gallery">相簿</a><a href="#guestbook">留言</a><a href="#donate">抖內</a>
     </nav>
   </div>
 </div>
@@ -733,6 +864,50 @@
   </div>
 </section>
 
+<!-- 留言板 -->
+<section id="guestbook">
+  <div class="col">
+    <div class="sec-head reveal">
+      <p class="en">Guest Book</p>
+      <h2>留言板</h2>
+      <svg class="divider" viewBox="0 0 200 20" aria-hidden="true"><path d="M4 11 Q 52 4 100 10 T 196 9" fill="none" stroke="#7A8E76" stroke-width="1.8" stroke-linecap="round"/><circle cx="100" cy="10" r="2.6" fill="#D9B97E"/></svg>
+      <p class="sec-lead">留一句話給我們吧😉</p>
+    </div>
+
+    <form class="gb-form reveal" id="gb-form" novalidate>
+      <span class="tape t1" aria-hidden="true"></span>
+      <div class="gb-field">
+        <label for="gb-name">你的名字</label>
+        <input id="gb-name" name="name" type="text" maxlength="20" required autocomplete="name" placeholder="怎麼稱呼你呢？">
+      </div>
+      <div class="gb-field">
+        <label for="gb-text">想說的話</label>
+        <textarea id="gb-text" name="text" maxlength="300" required rows="4" placeholder="祝福、回憶，或一句「到時候見」都可以。"></textarea>
+        <p class="gb-count" aria-hidden="true"><span id="gb-count">0</span> / 300</p>
+      </div>
+      <div class="gb-actions">
+        <p class="gb-status" id="gb-status" role="status" aria-live="polite"></p>
+        <button type="submit" class="gb-submit" id="gb-submit">送出留言</button>
+      </div>
+      <!-- 建議紙條：預設隱藏。送出逾時、讀取逾時、或匿名登入兩種方式都失敗時，
+           不論環境都由 JS 顯示；在 iframe／App 內建瀏覽器按下送出也會立刻先顯示
+           （仍照常嘗試送出），送出成功就收起 -->
+      <div class="gb-env-tip" id="gb-env-tip" role="status" aria-live="polite" hidden>
+        <p>如果一直送不出去，建議複製連結，用 Safari 或 Chrome 開啟再留言。</p>
+        <button type="button" class="btn-hand gb-env-copy" id="gb-env-copy">複製連結</button>
+      </div>
+    </form>
+
+    <div class="gb-list" id="gb-list">
+      <p class="gb-note"><span class="hand">loading…</span>留言載入中…</p>
+    </div>
+    <noscript>
+      <style>#gb-form,#gb-list{display:none}</style>
+      <p class="gb-note" style="max-width:520px;margin:0 auto">留言板需要開啟 JavaScript 才能留言與看留言。</p>
+    </noscript>
+  </div>
+</section>
+
 <!-- 友情贊助 -->
 <section id="donate">
   <div class="col">
@@ -808,6 +983,11 @@
   </button>
   <p class="lb-count" id="lb-count" aria-live="polite"></p>
 </div>
+
+<!-- 回到最上方 -->
+<button type="button" class="to-top" id="to-top" aria-label="回到最上方">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.2 Q11.4 12.4 12.2 5.6 M5.6 11.4 Q8.8 7.8 12.2 5 Q15.6 7.8 18.4 11.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+</button>
 
 <script src="https://unpkg.com/rough-notation@0.5.1/lib/rough-notation.iife.js"></script>
 <script src="https://unpkg.com/roughjs@4.6.6/bundled/rough.js"></script>
@@ -1382,6 +1562,616 @@
     });
   }
   if(window.fetch) ALBUMS.forEach(loadAlbum);
+})();
+</script>
+
+<!-- 留言板：Firebase Firestore + 匿名登入（賓客無感登入，可編輯／刪除自己的留言） -->
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  var form = document.getElementById('gb-form'),
+      nameInput = document.getElementById('gb-name'),
+      textInput = document.getElementById('gb-text'),
+      submitBtn = document.getElementById('gb-submit'),
+      statusEl = document.getElementById('gb-status'),
+      listEl = document.getElementById('gb-list'),
+      countEl = document.getElementById('gb-count'),
+      envTip = document.getElementById('gb-env-tip'),
+      envCopyBtn = document.getElementById('gb-env-copy');
+  if(!form || !listEl) return;
+
+  function setStatus(msg, isError){
+    statusEl.textContent = msg || '';
+    statusEl.classList.toggle('is-error', !!isError);
+  }
+  function updateCount(){ countEl.textContent = textInput.value.length; }
+  textInput.addEventListener('input', updateCount);
+  updateCount();
+
+  /* 建議紙條（含複製連結）：送出逾時、讀取逾時、或匿名登入兩種方式都失敗時，
+     不論環境都顯示——預覽版可能不是 iframe、UA 也看不出是 App 內建瀏覽器，
+     不能再拿環境偵測當門檻，文案因此改成條件式。環境偵測只保留一個用途：
+     iframe 或常見 App 內建瀏覽器按下「送出留言」時立刻先顯示（仍照常嘗試
+     送出、不擋下），送出成功才收起。
+     envTipSticky：因送出／登入失敗顯示的紙條，只有送出成功才收起；
+     因讀取逾時顯示的，讀取恢復（快照回來）就收起。
+     envTipPinned：送出進行中先釘住提示，免得快照先回來就把紙條收掉、
+     賓客還沒看到；送出有結果（成功收起、逾時／失敗保留）才解除。 */
+  var envTipPinned = false, envTipSticky = false;
+  function isRestrictedEnv(){
+    try{ if(window.self !== window.top) return true; }catch(e){ return true; }
+    return /Line\/|FBAN|FBAV|Instagram/.test(navigator.userAgent || '');
+  }
+  function showEnvTip(sticky){
+    if(!envTip) return;
+    envTip.hidden = false;
+    if(sticky) envTipSticky = true;
+  }
+  function maybeShowEnvTip(){
+    if(isRestrictedEnv()) showEnvTip(false);
+  }
+  function hideEnvTip(){
+    if(envTip && !envTipPinned){
+      envTip.hidden = true;
+      envTipSticky = false;
+    }
+  }
+  if(envCopyBtn){
+    var envCopyTimer = null;
+    envCopyBtn.addEventListener('click', function(){
+      var url = window.location.href;
+      function done(ok){
+        envCopyBtn.textContent = ok ? '已複製' : '複製失敗，再試一次';
+        if(envCopyTimer) clearTimeout(envCopyTimer);
+        envCopyTimer = setTimeout(function(){ envCopyBtn.textContent = '複製連結'; }, 2500);
+      }
+      function fallbackCopy(){
+        try{
+          var ta = document.createElement('textarea');
+          ta.value = url;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, url.length);
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          done(!!ok);
+        }catch(e){ done(false); }
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(function(){ done(true); }, fallbackCopy);
+      }else{
+        fallbackCopy();
+      }
+    });
+  }
+
+  /* 列表的提示狀態（載入中／還沒有留言／載入失敗），一律 textContent 呈現 */
+  function showNote(handText, msg){
+    listEl.innerHTML = '';
+    var p = document.createElement('p');
+    p.className = 'gb-note';
+    var hand = document.createElement('span');
+    hand.className = 'hand';
+    hand.textContent = handText;
+    p.appendChild(hand);
+    p.appendChild(document.createTextNode(msg));
+    listEl.appendChild(p);
+  }
+  function showListError(){
+    showNote('oops…', '留言暫時載入不了，網路好像不太順，晚點再回來看看。');
+    if(!db) return;
+    var note = listEl.querySelector('.gb-note');
+    if(!note) return;
+    /* 載入失敗或逾時都能原地重試訂閱，不用重新整理整頁；
+       makeTextBtn 與 subscribeMessages 是函式宣告，會被提升，這裡可直接用 */
+    note.appendChild(document.createElement('br'));
+    note.appendChild(makeTextBtn('重新載入留言', 'is-primary', function(){ subscribeMessages(); }));
+  }
+
+  /* 連接 Firestore 與匿名登入；連不上（離線、CDN 被擋）只影響留言板，不影響整頁 */
+  var db = null, auth = null;
+  try{
+    if(window.firebase && firebase.firestore){
+      firebase.initializeApp({
+        apiKey: "AIzaSyA0shOmpyIUv-uXpNGlDep6M7fDVG3ERRY",
+        authDomain: "wedding-2bd59.firebaseapp.com",
+        projectId: "wedding-2bd59",
+        storageBucket: "wedding-2bd59.firebasestorage.app",
+        messagingSenderId: "785238064541",
+        appId: "1:785238064541:web:b9165fc836d7993a928374"
+      });
+      db = firebase.firestore();
+      /* 傳輸方式交給 SDK 自動偵測：加匿名登入前的版本用預設傳輸在預覽版
+         送出成功過，強制長輪詢反而可能是連不上的原因之一 */
+      try{ db.settings({ experimentalAutoDetectLongPolling: true }); }catch(e){}
+      if(firebase.auth) auth = firebase.auth();
+    }
+  }catch(e){ db = null; auth = null; }
+
+  /* 匿名身分：頁面載入就背景登入，賓客無感；同一個瀏覽器回來還是同一個 uid，
+     所以自己的留言會出現編輯／刪除。讀取留言不等登入，登入完成再補上操作按鈕。 */
+  var currentUid = null, authPromise = null;
+  var lastMessages = [], hasLoaded = false;
+  var editingId = null, editingDraft = '', editingSaving = false;
+  var confirmingDeleteId = null, deletingId = null;
+  var cardErrorId = null, cardErrorMsg = '';
+
+  /* Promise 逾時保護：原 Promise 之後才完成也沒關係，逾時先讓呼叫端恢復，
+     避免受限環境（例如 iframe 內 IndexedDB 被擋）讓登入無限等待 */
+  function withTimeout(promise, ms, code){
+    return new Promise(function(resolve, reject){
+      var done = false;
+      var timer = setTimeout(function(){
+        if(done) return;
+        done = true;
+        var err = new Error(code);
+        err.code = code;
+        reject(err);
+      }, ms);
+      Promise.resolve(promise).then(function(value){
+        if(done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(value);
+      }, function(err){
+        if(done) return;
+        done = true;
+        clearTimeout(timer);
+        reject(err);
+      });
+    });
+  }
+  function signInOnce(){
+    return auth.signInAnonymously().then(function(cred){
+      var uid = (cred && cred.user && cred.user.uid) ||
+                (auth.currentUser && auth.currentUser.uid) || null;
+      if(!uid) throw new Error('auth-unavailable');
+      return uid;
+    });
+  }
+  function ensureUid(){
+    if(currentUid) return Promise.resolve(currentUid);
+    if(!auth) return Promise.reject(new Error('auth-unavailable'));
+    if(auth.currentUser && auth.currentUser.uid){
+      currentUid = auth.currentUser.uid;
+      return Promise.resolve(currentUid);
+    }
+    if(authPromise) return authPromise;
+    /* 先用預設持久化登入（正式站保留身分，之後回來能改／刪自己的留言）；
+       5 秒沒回應或失敗，改成不持久化再試一次，避開 IndexedDB 卡住的環境。
+       備援那次連 setPersistence 一起計時，免得它本身也卡住 */
+    authPromise = withTimeout(signInOnce(), 5000, 'auth-timeout').catch(function(){
+      if(currentUid) return currentUid;
+      if(auth.currentUser && auth.currentUser.uid) return auth.currentUser.uid;
+      return withTimeout(
+        auth.setPersistence(firebase.auth.Auth.Persistence.NONE).then(signInOnce),
+        5000, 'auth-timeout'
+      );
+    }).then(function(uid){
+      currentUid = uid;
+      return uid;
+    }).catch(function(err){
+      authPromise = null; /* 兩次都失敗不鎖死，下次送出可以再試 */
+      showEnvTip(true); /* 兩種登入方式都失敗：不論環境都跳建議紙條 */
+      throw err;
+    });
+    return authPromise;
+  }
+  if(auth){
+    auth.onAuthStateChanged(function(user){
+      var uid = user ? user.uid : null;
+      if(uid === currentUid) return;
+      currentUid = uid;
+      if(hasLoaded) renderMessages(lastMessages);
+    });
+    ensureUid().catch(function(){ /* 登入失敗先不打擾賓客，送出時會再試並提示 */ });
+  }
+
+  function formatDate(ts){
+    if(!ts || typeof ts.toDate !== 'function') return '';
+    var d = ts.toDate();
+    return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate();
+  }
+  function makeTextBtn(label, extraClass, onClick){
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'gb-text-btn' + (extraClass ? ' ' + extraClass : '');
+    btn.textContent = label;
+    btn.addEventListener('click', onClick);
+    return btn;
+  }
+  function focusEditInput(){
+    var ta = listEl.querySelector('.gb-edit-input');
+    if(!ta) return;
+    ta.focus();
+    try{ ta.setSelectionRange(ta.value.length, ta.value.length); }catch(e){}
+  }
+  function clearCardError(){ cardErrorId = null; cardErrorMsg = ''; }
+  function setCardError(id, msg){ cardErrorId = id; cardErrorMsg = msg; }
+
+  function startEdit(item){
+    if(editingSaving || deletingId) return;
+    editingId = item.id;
+    editingDraft = typeof item.data.text === 'string' ? item.data.text : '';
+    confirmingDeleteId = null;
+    clearCardError();
+    renderMessages(lastMessages);
+    focusEditInput();
+  }
+  function cancelEdit(){
+    if(editingSaving) return;
+    editingId = null;
+    editingDraft = '';
+    clearCardError();
+    renderMessages(lastMessages);
+  }
+  function saveEdit(item){
+    if(editingSaving) return;
+    var text = editingDraft.trim();
+    if(!text){
+      setCardError(item.id, '留言不能是空的，寫一句話吧。');
+      renderMessages(lastMessages);
+      focusEditInput();
+      return;
+    }
+    if(text.length > 300){
+      setCardError(item.id, '留言最多 300 個字，縮短一點吧。');
+      renderMessages(lastMessages);
+      focusEditInput();
+      return;
+    }
+    if(text === (typeof item.data.text === 'string' ? item.data.text.trim() : '')){
+      cancelEdit(); /* 沒改內容就不寫入，免得平白多一個「已編輯」 */
+      return;
+    }
+    if(!db){
+      setCardError(item.id, '目前連不上留言板，稍後再試一次。');
+      renderMessages(lastMessages);
+      focusEditInput();
+      return;
+    }
+    editingSaving = true;
+    clearCardError();
+    renderMessages(lastMessages);
+    /* 編輯只更新 text 與 editedAt，名字與 uid 不動，與安全規則對齊 */
+    db.collection('messages').doc(item.id).update({
+      text: text,
+      editedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(function(){
+      item.data.text = text;
+      if(!item.data.editedAt) item.data.editedAt = true; /* 快照回來前先顯示「已編輯」 */
+      editingSaving = false;
+      editingId = null;
+      editingDraft = '';
+      renderMessages(lastMessages);
+    }).catch(function(){
+      editingSaving = false;
+      setCardError(item.id, '儲存失敗，檢查一下網路再試一次。');
+      renderMessages(lastMessages);
+      focusEditInput();
+    });
+  }
+  function deleteMessage(item){
+    if(deletingId) return;
+    if(!db){
+      confirmingDeleteId = null;
+      setCardError(item.id, '目前連不上留言板，稍後再試一次。');
+      renderMessages(lastMessages);
+      return;
+    }
+    deletingId = item.id;
+    clearCardError();
+    renderMessages(lastMessages);
+    db.collection('messages').doc(item.id).delete().then(function(){
+      lastMessages = lastMessages.filter(function(m){ return m.id !== item.id; });
+      deletingId = null;
+      confirmingDeleteId = null;
+      if(editingId === item.id){ editingId = null; editingDraft = ''; }
+      renderMessages(lastMessages);
+    }).catch(function(){
+      deletingId = null;
+      confirmingDeleteId = null;
+      setCardError(item.id, '刪除失敗，檢查一下網路再試一次。');
+      renderMessages(lastMessages);
+    });
+  }
+
+  function renderMessages(messages){
+    /* 即時快照重繪時保留正在編輯的草稿與游標位置，不打斷打字 */
+    var active = document.activeElement;
+    var restoreFocus = !!(editingId && active && active.className === 'gb-edit-input');
+    var selStart = null, selEnd = null;
+    if(restoreFocus){
+      try{ selStart = active.selectionStart; selEnd = active.selectionEnd; }catch(e){}
+    }
+    if(!messages.length){
+      showNote('be the first to sign!', '還沒有人留言，來留下第一句祝福吧。');
+      return;
+    }
+    listEl.innerHTML = '';
+    var editInput = null;
+    messages.forEach(function(item){
+      var data = item.data || {};
+      var isOwn = !!(currentUid && data.uid && data.uid === currentUid);
+      var card = document.createElement('article');
+      card.className = 'gb-card';
+
+      var meta = document.createElement('p');
+      meta.className = 'gb-meta';
+      var who = document.createElement('span');
+      who.className = 'gb-who';
+      who.textContent = typeof data.name === 'string' ? data.name : '';
+      var dateWrap = document.createElement('span');
+      dateWrap.className = 'gb-date-wrap';
+      var date = document.createElement('span');
+      date.className = 'gb-date';
+      date.textContent = formatDate(data.createdAt);
+      dateWrap.appendChild(date);
+      if(data.editedAt){
+        var edited = document.createElement('span');
+        edited.className = 'gb-edited';
+        edited.textContent = '已編輯';
+        dateWrap.appendChild(edited);
+      }
+      meta.appendChild(who);
+      meta.appendChild(dateWrap);
+
+      if(editingId === item.id && isOwn){
+        var ta = document.createElement('textarea');
+        ta.className = 'gb-edit-input';
+        ta.maxLength = 300;
+        ta.rows = 4;
+        ta.value = editingDraft;
+        ta.disabled = editingSaving;
+        ta.setAttribute('aria-label', '編輯留言內容');
+        var editCount = document.createElement('p');
+        editCount.className = 'gb-count';
+        editCount.setAttribute('aria-hidden', 'true');
+        var editCountNum = document.createElement('span');
+        editCountNum.textContent = editingDraft.length;
+        editCount.appendChild(editCountNum);
+        editCount.appendChild(document.createTextNode(' / 300'));
+        ta.addEventListener('input', function(){
+          editingDraft = ta.value;
+          editCountNum.textContent = ta.value.length;
+        });
+        editInput = ta;
+        card.appendChild(ta);
+        card.appendChild(editCount);
+        card.appendChild(meta);
+        var editActions = document.createElement('div');
+        editActions.className = 'gb-own';
+        var saveBtn = makeTextBtn(editingSaving ? '儲存中…' : '儲存', 'is-primary', function(){ saveEdit(item); });
+        saveBtn.disabled = editingSaving;
+        var cancelBtn = makeTextBtn('取消', '', cancelEdit);
+        cancelBtn.disabled = editingSaving;
+        editActions.appendChild(saveBtn);
+        editActions.appendChild(cancelBtn);
+        card.appendChild(editActions);
+      } else {
+        var msg = document.createElement('p');
+        msg.className = 'gb-msg';
+        msg.textContent = typeof data.text === 'string' ? data.text : '';
+        card.appendChild(msg);
+        card.appendChild(meta);
+        if(isOwn){
+          var own = document.createElement('div');
+          own.className = 'gb-own';
+          if(confirmingDeleteId === item.id){
+            var confirmText = document.createElement('span');
+            confirmText.className = 'gb-confirm-text';
+            confirmText.textContent = '確定刪除這則留言？';
+            own.appendChild(confirmText);
+            var confirmBtn = makeTextBtn(deletingId === item.id ? '刪除中…' : '確定刪除', 'is-confirm-delete', function(){ deleteMessage(item); });
+            confirmBtn.disabled = !!deletingId;
+            var keepBtn = makeTextBtn('取消', '', function(){
+              if(deletingId) return;
+              confirmingDeleteId = null;
+              clearCardError();
+              renderMessages(lastMessages);
+            });
+            keepBtn.disabled = !!deletingId;
+            own.appendChild(confirmBtn);
+            own.appendChild(keepBtn);
+          } else {
+            own.appendChild(makeTextBtn('編輯', '', function(){ startEdit(item); }));
+            own.appendChild(makeTextBtn('刪除', 'is-danger', function(){
+              if(editingSaving || deletingId) return;
+              confirmingDeleteId = item.id;
+              clearCardError();
+              renderMessages(lastMessages);
+            }));
+          }
+          card.appendChild(own);
+        }
+      }
+      if(cardErrorId === item.id && cardErrorMsg){
+        var cardStatus = document.createElement('p');
+        cardStatus.className = 'gb-card-status';
+        cardStatus.setAttribute('role', 'status');
+        cardStatus.textContent = cardErrorMsg;
+        card.appendChild(cardStatus);
+      }
+      listEl.appendChild(card);
+    });
+    if(restoreFocus && editInput){
+      editInput.focus();
+      if(selStart !== null){
+        try{ editInput.setSelectionRange(selStart, selEnd); }catch(e){}
+      }
+    }
+  }
+
+  /* 讀取留言不等匿名登入完成，先顯示、登入後再補自己的操作按鈕。
+     訂閱加逾時保護：5 秒內成功或錯誤都沒回應，就換成錯誤提示加
+     「重新載入留言」按鈕，不無限停在「留言載入中…」。
+     逾時後舊訂閱先留著，晚到的快照仍可自己恢復顯示；
+     按重新載入時才取消舊訂閱、換新的，序號擋掉舊訂閱的晚到回呼 */
+  var unsubscribeMessages = null, snapshotTimer = null, subscriptionSeq = 0;
+  function subscribeMessages(){
+    if(!db){ showListError(); showEnvTip(false); return; }
+    if(unsubscribeMessages){
+      try{ unsubscribeMessages(); }catch(e){}
+      unsubscribeMessages = null;
+    }
+    if(snapshotTimer){ clearTimeout(snapshotTimer); snapshotTimer = null; }
+    var seq = ++subscriptionSeq;
+    var responded = false;
+    showNote('loading…', '留言載入中…');
+    snapshotTimer = setTimeout(function(){
+      if(seq !== subscriptionSeq || responded) return;
+      showListError();
+      showEnvTip(false); /* 讀取逾時：不論環境都跳建議紙條（讀取恢復就收起） */
+    }, 5000);
+    try{
+      unsubscribeMessages = db.collection('messages')
+        .orderBy('createdAt', 'desc')
+        .limit(100)
+        .onSnapshot(
+          function(snap){
+            if(seq !== subscriptionSeq) return;
+            responded = true;
+            if(snapshotTimer){ clearTimeout(snapshotTimer); snapshotTimer = null; }
+            hasLoaded = true;
+            /* serverTimestamps:'estimate' 讓剛送出的留言馬上就有日期，不等伺服器回填 */
+            lastMessages = snap.docs.map(function(doc){
+              return { id: doc.id, data: doc.data({ serverTimestamps: 'estimate' }) || {} };
+            });
+            renderMessages(lastMessages);
+            if(!envTipSticky) hideEnvTip(); /* 讀取恢復：收起因讀取逾時跳的紙條 */
+          },
+          function(){
+            if(seq !== subscriptionSeq) return;
+            responded = true;
+            if(snapshotTimer){ clearTimeout(snapshotTimer); snapshotTimer = null; }
+            if(!hasLoaded){ showListError(); showEnvTip(false); }
+          }
+        );
+    }catch(e){
+      if(snapshotTimer){ clearTimeout(snapshotTimer); snapshotTimer = null; }
+      if(!hasLoaded){ showListError(); showEnvTip(false); }
+    }
+  }
+  subscribeMessages();
+
+  var sending = false;
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if(sending) return;
+    var name = nameInput.value.trim();
+    var text = textInput.value.trim();
+    if(!name){
+      setStatus('先寫下你的名字吧。', true);
+      nameInput.focus();
+      return;
+    }
+    if(name.length > 20){
+      setStatus('名字最多 20 個字，縮短一點吧。', true);
+      nameInput.focus();
+      return;
+    }
+    if(!text){
+      setStatus('留言還空著呢，寫一句話給我們吧。', true);
+      textInput.focus();
+      return;
+    }
+    if(text.length > 300){
+      setStatus('留言最多 300 個字，縮短一點吧。', true);
+      textInput.focus();
+      return;
+    }
+    /* 受限環境（iframe／App 內建瀏覽器）按下送出就立刻跳建議紙條，
+       但不擋下送出，照常往下嘗試；成功才收起，逾時／失敗就留著 */
+    maybeShowEnvTip();
+    if(!db){
+      setStatus('目前連不上留言板，稍後再試一次。', true);
+      showEnvTip(true);
+      return;
+    }
+    envTipPinned = isRestrictedEnv();
+    sending = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = '送出中…';
+    setStatus('');
+    function finishSending(){
+      sending = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = '送出留言';
+    }
+    /* 送出逾時保護：5 秒沒完成就恢復按鈕，不無限停在「送出中…」。
+       逾時後寫入可能其實已經成功，所以提示先看下方列表、避免重複送出；
+       晚到的完成結果不再改畫面（留言若有寫入，會自己出現在列表裡，
+       也不會清掉賓客逾時後新打的內容） */
+    var submitSettled = false;
+    var submitTimer = setTimeout(function(){
+      if(submitSettled) return;
+      submitSettled = true;
+      envTipPinned = false;
+      setStatus('送出逾時，先看一下下方列表有沒有你的留言，沒有再按一次送出。', true);
+      showEnvTip(true); /* 送出逾時：不論環境都跳建議紙條 */
+      finishSending();
+    }, 5000);
+    /* 送出需要匿名 uid：還沒登入完成就等它，登入失敗提示可再按一次送出重試 */
+    ensureUid().then(function(uid){
+      /* 只寫 name、text、createdAt、uid 四個欄位，與 Firestore 安全規則對齊 */
+      return db.collection('messages').add({
+        name: name,
+        text: text,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        uid: uid
+      });
+    }).then(function(){
+      if(submitSettled) return;
+      submitSettled = true;
+      clearTimeout(submitTimer);
+      envTipPinned = false;
+      hideEnvTip(); /* 送出成功就收起建議紙條 */
+      textInput.value = ''; /* 清空留言欄，保留名字方便再留一則 */
+      updateCount();
+      setStatus('謝謝你的留言，我們都收到了。');
+      finishSending();
+    }).catch(function(err){
+      if(submitSettled) return;
+      submitSettled = true;
+      clearTimeout(submitTimer);
+      envTipPinned = false;
+      if(err && ((typeof err.code === 'string' &&
+                   (err.code.indexOf('auth/') === 0 || err.code === 'auth-timeout')) ||
+                 err.message === 'auth-unavailable')){
+        setStatus('目前沒辦法確認你的身分，檢查一下網路，再按一次送出。', true);
+      } else {
+        setStatus('送出失敗，檢查一下網路再試一次。', true);
+      }
+      showEnvTip(true); /* 送出失敗：不論環境都跳建議紙條 */
+      finishSending();
+    });
+  });
+})();
+</script>
+<script>
+/* 回到最上方：捲過約一屏才淡入，在最上面時隱藏；點擊平滑捲回頂部 */
+(function(){
+  var btn = document.getElementById('to-top');
+  if(!btn) return;
+  var ticking = false;
+  function update(){
+    ticking = false;
+    btn.classList.toggle('show', window.scrollY > window.innerHeight * 0.9);
+  }
+  window.addEventListener('scroll', function(){
+    if(!ticking){ ticking = true; requestAnimationFrame(update); }
+  }, {passive:true});
+  window.addEventListener('resize', update);
+  update();
+  btn.addEventListener('click', function(){
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'});
+  });
 })();
 </script>
 </body>
